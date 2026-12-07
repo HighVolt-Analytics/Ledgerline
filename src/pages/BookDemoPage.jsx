@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { tourPath } from '../data/navigation';
 import { Clock, FileCheck2, Hand, Play, ShieldCheck, Target } from 'lucide-react';
 import Header from '../components/layout/Header';
@@ -60,6 +60,19 @@ const EMPTY = {
   timeZone: detectTimeZone(),
   consent: false,
 };
+
+function valuesFromLead(lead) {
+  if (!lead) return EMPTY;
+  const parts = String(lead.name || '').trim().split(/\s+/).filter(Boolean);
+  return {
+    ...EMPTY,
+    first: parts[0] || '',
+    last: parts.slice(1).join(' '),
+    email: lead.email || '',
+    org: lead.company || '',
+    phone: lead.phone || '',
+  };
+}
 
 const SIZE_OPTIONS = ['Solo / small team', '2–10 people', '11–50 people', '51+ people'];
 
@@ -272,8 +285,9 @@ function CountryCombobox({ id, value, options, disabled, invalid, onChange }) {
 }
 
 export default function BookDemoPage() {
+  const lead = useLocation().state?.lead;
   const api = useRef(createBookingApi({ baseUrl: API_BASE, v2BaseUrl: V2_API_BASE || API_BASE })).current;
-  const [values, setValues] = useState(EMPTY);
+  const [values, setValues] = useState(() => valuesFromLead(lead));
   const [errors, setErrors] = useState({});
   const [stage, setStage] = useState('questions');
   const [days, setDays] = useState([]);
