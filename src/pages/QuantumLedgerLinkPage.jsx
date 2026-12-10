@@ -521,7 +521,7 @@ const presenceOffices = [
     city: 'Australia',
     color: 'bg-[#2FD4B5]',
     name: 'High Volt Analytics Pty Ltd',
-    addr: '2306A, 80 Waterloo, Macquarie Park, NSW 2113',
+    addr: '80 Waterloo, Macquarie Park, NSW 2113',
     contact: ['+61 410 503 579', 'sales@highvolt.tech'],
   },
   {
