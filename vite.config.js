@@ -130,4 +130,13 @@ function partnerAssetVersions() {
 
 export default defineConfig({
   plugins: [partnershipRoutes(), react(), partnerAssetVersions()],
+  server: {
+    proxy: {
+      '/booking-api': {
+        target: 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/booking-api/, ''),
+      },
+    },
+  },
 });

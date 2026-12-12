@@ -5,17 +5,8 @@ import {
   Camera,
   ClipboardCheck,
   Wallet,
-  Receipt,
-  CircleCheck,
-  ThumbsUp,
-  ThumbsDown,
-  Copy,
-  SearchCheck,
-  Check,
   ChevronRight,
   Zap,
-  CalendarCheck,
-  Send,
 } from 'lucide-react';
 import Header from '../components/layout/Header';
 import SiteFooter from '../components/layout/SiteFooter';
@@ -23,7 +14,6 @@ import GradientCard from '../components/ui/GradientCard';
 import HowVisual from '../components/ui/HowVisuals';
 import { WorldMap } from '../components/ui/WorldMap';
 import IntegrationsSection from '../components/sections/IntegrationsSection';
-import ProblemSolutionSection from '../components/sections/ProblemSolutionSection';
 import { bookDemoPath, externalLinks } from '../data/navigation';
 import { pactifyCaseStudy } from '../data/pactifyCaseStudy';
 import { spectraCaseStudy } from '../data/spectraCaseStudy';
@@ -263,34 +253,6 @@ const mobileHighlights = [
   { label: 'Budget and advances in hand', Icon: Wallet },
 ];
 
-const peopleCards = [
-  {
-    title: 'CFO',
-    desc: 'Cash, exposure, and control assurance — signed off with confidence.',
-    visual: 'cfo',
-  },
-  {
-    title: 'Finance Manager',
-    desc: 'Queues, exceptions, and close managed without spreadsheet chaos.',
-    visual: 'finance',
-  },
-  {
-    title: 'AP & accounts team',
-    desc: 'No re-keying. Documents land ready for the next control gate.',
-    visual: 'ap',
-  },
-  {
-    title: 'Employees & field staff',
-    desc: 'Snap a receipt, submit a claim, get paid — from the pocket.',
-    visual: 'field',
-  },
-  {
-    title: 'Auditors',
-    desc: 'An evidence trail that holds: signed, timestamped, immutable.',
-    visual: 'audit',
-  },
-];
-
 function HowStep({ n, title, desc, visual }) {
   return (
     <li className="how-step">
@@ -300,158 +262,6 @@ function HowStep({ n, title, desc, visual }) {
       </p>
       <p className="how-step-desc">{desc}</p>
     </li>
-  );
-}
-
-function PeopleCardVisual({ visual }) {
-  if (visual === 'cfo') {
-    return (
-      <div className="people-scene people-scene--cfo">
-        <svg className="cfo-trend" viewBox="0 0 240 90" aria-hidden="true">
-          <defs>
-            <linearGradient id="cfo-trend-glow" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2FD4B5" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#2FD4B5" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M0 62 C40 60 70 52 100 54 C130 56 150 48 175 50 C200 52 220 48 240 50 L240 90 L0 90 Z"
-            fill="url(#cfo-trend-glow)"
-          />
-          <path
-            className="cfo-trend-line"
-            d="M0 62 C40 60 70 52 100 54 C130 56 150 48 175 50 C200 52 220 48 240 50"
-          />
-          <circle cx="175" cy="50" r="3.2" fill="#0C1620" stroke="#2FD4B5" strokeWidth="1.6" />
-        </svg>
-
-        <span className="cfo-float cfo-plane">
-          <Send size={14} strokeWidth={2.4} />
-        </span>
-        <span className="cfo-float cfo-bolt">
-          <Zap size={18} strokeWidth={2.2} />
-        </span>
-        <span className="cfo-float cfo-pie" aria-hidden="true">
-          <svg viewBox="0 0 32 32">
-            <circle cx="16" cy="16" r="13" fill="#12202A" />
-            <path d="M16 16 L16 3.5 A12.5 12.5 0 0 1 27.2 21.2 Z" fill="#2FD4B5" />
-            <path d="M16 16 L27.2 21.2 A12.5 12.5 0 0 1 7.2 24.4 Z" fill="#1A8F7A" />
-          </svg>
-        </span>
-
-        <div className="cfo-pill">
-          <span className="cfo-orb cfo-orb--cal">
-            <CalendarCheck size={16} strokeWidth={2.2} />
-          </span>
-          <span className="cfo-orb cfo-orb--face">
-            <img src="/qll/cfo-user-a.png" alt="" />
-          </span>
-          <span className="cfo-orb cfo-orb--face">
-            <img src="/qll/cfo-user-b.png" alt="" />
-          </span>
-          <span className="cfo-orb cfo-orb--plus">+2</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === 'finance') {
-    return (
-      <div className="people-scene people-scene--finance">
-        <svg className="fin-multi" viewBox="0 0 240 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <text className="fin-axis" x="2" y="20">100</text>
-          <text className="fin-axis" x="6" y="72">50</text>
-          <text className="fin-axis" x="10" y="126">0</text>
-          <path className="fin-series fin-series--soft" d="M32 40 C80 38 120 28 168 24" />
-          <path className="fin-series" d="M32 96 C62 94 82 80 92 74 C102 68 138 56 168 52" />
-          <path className="fin-series fin-series--muted" d="M32 114 C90 112 130 108 168 106" />
-          <line x1="92" y1="12" x2="92" y2="128" className="fin-guide" />
-          <circle cx="92" cy="74" r="3.6" className="fin-node" />
-          <g className="fin-tip">
-            <rect x="61" y="48" width="62" height="16" rx="8" />
-            <text x="92" y="59" textAnchor="middle">37 <tspan className="fin-tip-up">+1.2%</tspan></text>
-          </g>
-          <g className="fin-pill fin-pill--cash">
-            <rect x="178" y="16" width="52" height="16" rx="8" />
-            <text x="204" y="27" textAnchor="middle">Cash</text>
-          </g>
-          <g className="fin-pill fin-pill--close">
-            <rect x="178" y="44" width="52" height="16" rx="8" />
-            <text x="204" y="55" textAnchor="middle">Close</text>
-          </g>
-          <g className="fin-pill fin-pill--queue">
-            <rect x="178" y="98" width="52" height="16" rx="8" />
-            <text x="204" y="109" textAnchor="middle">Queue</text>
-          </g>
-        </svg>
-      </div>
-    );
-  }
-
-  if (visual === 'ap') {
-    return (
-      <div className="people-scene people-scene--ap">
-        <div className="acct-board">
-          <p>Invoice checked. Ready for the next control gate.</p>
-          <span className="acct-k">Title</span>
-          <span className="acct-bar" />
-          <span className="acct-k">Content</span>
-          <span className="acct-bar acct-bar--mid" />
-          <div className="acct-row">
-            <span><ThumbsUp size={10} strokeWidth={2.2} /> Like</span>
-            <span><ThumbsDown size={10} strokeWidth={2.2} /> Dislike</span>
-          </div>
-        </div>
-        <div className="acct-pop">
-          <span><ThumbsUp size={10} strokeWidth={2.2} /> Like</span>
-          <span><ThumbsDown size={10} strokeWidth={2.2} /> Dislike</span>
-          <span><Copy size={10} strokeWidth={2.2} /> Copy</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === 'field') {
-    return (
-      <div className="people-scene people-scene--field">
-        <div className="inv-panel">
-          <div className="inv-card inv-card--back" />
-          <div className="inv-card inv-card--mid">
-            <span className="inv-ico"><Receipt size={11} strokeWidth={2} /></span>
-            <span className="inv-name">Invoice #25</span>
-            <CircleCheck size={14} className="inv-ok" strokeWidth={2} />
-          </div>
-          <div className="inv-card inv-card--front">
-            <span className="inv-ico"><Receipt size={11} strokeWidth={2} /></span>
-            <span className="inv-copy">
-              <strong>Invoice #27</strong>
-              <em>+ $2,450.00</em>
-            </span>
-            <CircleCheck size={14} className="inv-ok" strokeWidth={2} />
-          </div>
-          <span className="inv-create">Create +</span>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="people-scene people-scene--audit">
-      <div className="people-checks">
-        <span>
-          <Check size={9} strokeWidth={2.5} />
-        </span>
-        <span>
-          <Check size={9} strokeWidth={2.5} />
-        </span>
-        <span>
-          <Check size={9} strokeWidth={2.5} />
-        </span>
-      </div>
-      <span className="people-audit-mark">
-        <SearchCheck size={14} strokeWidth={2} />
-      </span>
-    </div>
   );
 }
 
@@ -620,7 +430,7 @@ export default function QuantumLedgerLinkPage() {
               <div className="actions r in">
                 <Link
                   className="btn btn-primary"
-                  to={bookDemoPath}
+                  to={`${bookDemoPath}?calendar=1`}
                   style={{ background: '#2FD4B5', color: '#04161C' }}
                 >
                   Book a demo
@@ -631,7 +441,7 @@ export default function QuantumLedgerLinkPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Start free
+                  Get started
                 </a>
               </div>
             </div>
@@ -685,18 +495,14 @@ export default function QuantumLedgerLinkPage() {
           </div>
         </section>
 
-        <IntegrationsSection variant="marquee" />
+        <IntegrationsSection />
 
-        <div id="product" className="product-block">
-        <ProblemSolutionSection />
-        </div>
-
-        <section className="s dark" id="how">
+        <section className="s dark" id="product">
           <div className="wrap">
-            <p className="eyebrow r">How it works</p>
+            <p className="eyebrow r">Product</p>
             <h2 className="h2 wide r">Simple. Automated. Controlled.</h2>
 
-            <div className="how-tabs r" role="tablist" aria-label="How it works">
+            <div className="how-tabs r" role="tablist" aria-label="Product">
               {howFlows.map((flow, index) => (
                 <Fragment key={flow.title}>
                   <button
@@ -935,27 +741,6 @@ export default function QuantumLedgerLinkPage() {
           </div>
         </section>
 
-        <section className="s dark ink2" id="audience">
-          <div className="wrap">
-            <p className="eyebrow r">Who it&apos;s for</p>
-            <h2 className="h2 r">Built for the people who sign, and the people who spend.</h2>
-
-            <h3 className="blabel audience-sublabel r">People</h3>
-            <div className="people-grid r">
-              {peopleCards.map(({ title, desc, visual }) => (
-                <article key={title} className="people-card">
-                  <div className={`people-card-visual people-card-visual--${visual}`} aria-hidden="true">
-                    <PeopleCardVisual visual={visual} />
-                  </div>
-                  <h4 className="people-card-title">{title}</h4>
-                  <p className="people-card-desc">{desc}</p>
-                </article>
-              ))}
-            </div>
-
-          </div>
-        </section>
-
         <section className="s paper" id="team">
           <div className="wrap">
             <p className="eyebrow r">Why us</p>
@@ -1023,7 +808,7 @@ export default function QuantumLedgerLinkPage() {
             <div className="actions r">
               <Link
                 className="btn btn-primary"
-                to={bookDemoPath}
+                to={`${bookDemoPath}?calendar=1`}
                 style={{ background: '#2FD4B5', color: '#04161C' }}
               >
                 Book a demo
