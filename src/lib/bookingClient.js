@@ -411,6 +411,12 @@ export function createBookingApi({ baseUrl, v2BaseUrl, fetchImpl = (...a) => fet
         },
         { v2: true },
       ),
+    submitEnquiry: (payload) =>
+      call('/api/v2/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      }, { v2: true }),
   }
 }
 

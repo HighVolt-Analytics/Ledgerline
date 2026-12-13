@@ -133,7 +133,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/booking-api': {
-        target: 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net',
+        target: process.env.BOOKING_FUNCTIONS_DEV_URL || 'http://127.0.0.1:7071',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/booking-api/, ''),
       },
