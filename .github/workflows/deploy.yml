@@ -289,7 +289,7 @@ jobs:
           gzip -dc ledgerline-release.tar.gz | ssh "${ssh_opts[@]}" "$HOSTINGER_USERNAME@$HOSTINGER_HOST" \
             "tar -xf - -C $target_q --no-same-owner --no-same-permissions"
           ssh "${ssh_opts[@]}" "$HOSTINGER_USERNAME@$HOSTINGER_HOST" \
-            "set -euo pipefail; target=\$(realpath -e -- $target_q); home=\$(realpath -e -- \"\$HOME\"); suffix=$suffix_q; test \"\$target\" = \"\$home\$suffix\"; test \"\$target\" = '/home/u359614291/domains/quantumledgerline.com/public_html'; cd -- \"\$target\"; sha256sum --check --status" \
+            "set -euo pipefail; target=\$(realpath -e -- $target_q); home=\$(realpath -e -- \"\$HOME\"); suffix=$suffix_q; test \"\$target\" = \"\$home\$suffix\"; test \"\$target\" = '/home/u359614291/domains/quantumledgerline.com/public_html'; cd -- \"\$target\"; sha256sum --check --status; touch -- index.html; rm -f index.html.br index.html.gz" \
             < "$RUNNER_TEMP/ledgerline-release.manifest"
           printf 'RELEASE_FILES_VERIFIED count=%s\n' "$(wc -l < "$RUNNER_TEMP/ledgerline-release.manifest" | tr -d ' ')"
 
