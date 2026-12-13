@@ -1,13 +1,23 @@
+export const productNav = [
+  { label: 'Invoice to Pay', slug: 'invoice-to-pay', tab: 0 },
+  { label: 'Invoice to Cash', slug: 'invoice-to-cash', tab: 1 },
+  { label: 'Team Expenses Mgt', slug: 'team-expenses', tab: 2 },
+  { label: 'Document Approval', slug: 'document-approval', tab: 'document' },
+  { label: 'Bank to Books', slug: 'bank-to-books', tab: 'bank' },
+];
+
 export const navLinks = [
-  { label: 'Product', id: 'product' },
+  { label: 'Product', menu: 'products' },
   { label: 'Industries', id: 'industries' },
   { label: 'Integrations', id: 'integrations' },
   { label: 'Team', id: 'team' },
+  { label: 'Pricing', id: 'pricing' },
   { label: 'Resources', path: '/resources' },
 ];
 
 export const tourPath = '/interactive-tour';
 export const resourcesPath = '/resources';
+export const productsPath = '/products';
 export const partnershipPath = '/partnership';
 /** Primary Book a Demo page for Ledgerline (site=ledgerline booking flow). */
 export const bookDemoPath = '/book-demo';

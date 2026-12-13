@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   MousePointerClick,
   Camera,
@@ -7,6 +7,7 @@ import {
   Wallet,
   ChevronRight,
   Zap,
+  Check,
 } from 'lucide-react';
 import Header from '../components/layout/Header';
 import SiteFooter from '../components/layout/SiteFooter';
@@ -14,10 +15,101 @@ import GradientCard from '../components/ui/GradientCard';
 import HowVisual from '../components/ui/HowVisuals';
 import { WorldMap } from '../components/ui/WorldMap';
 import IntegrationsSection from '../components/sections/IntegrationsSection';
-import { bookDemoPath, externalLinks } from '../data/navigation';
+import { bookDemoPath, externalLinks, productNav } from '../data/navigation';
 import { pactifyCaseStudy } from '../data/pactifyCaseStudy';
 import { spectraCaseStudy } from '../data/spectraCaseStudy';
 import '../qll.css';
+
+const pricingPlans = [
+  {
+    name: 'Get Started',
+    badge: '14 days free trial',
+    price: 'US$150',
+    priceSuffix: '/ month',
+    note: 'after your free trial',
+    featured: true,
+    cta: 'Start free',
+    href: externalLinks.getStarted,
+    external: true,
+    features: [
+      '1,500 credits included',
+      'Credits accumulate and expire after 12 months',
+      'Process up to 300 records',
+      'Up to 5 users included',
+      'Additional users — US$10 per user / month',
+      'Onboarding within 10 mins',
+      'Above 300 records — US$0.25 per page',
+      'Integrates with communication channels and ERP systems',
+    ],
+  },
+  {
+    name: 'Enterprise',
+    badge: 'Custom plan',
+    price: 'Talk to us',
+    note: 'POC on us. Implementation on you.',
+    featured: false,
+    cta: 'Contact sales',
+    href: 'mailto:sales@highvolt.tech',
+    external: false,
+    features: [
+      'Tailored setup for larger teams',
+      'Advanced workflow and approval needs',
+      'Custom onboarding and implementation',
+      'Integration support across systems',
+      'Dedicated commercial discussion',
+      'Contact: sales@highvolt.tech',
+    ],
+  },
+];
+
+function PricingCard({ plan }) {
+  return (
+    <article className={`qll-price-card ${plan.featured ? 'qll-price-card--featured' : ''}`}>
+      <div className="qll-price-top">
+        <h3>{plan.name}</h3>
+        <div className="qll-price-badge-wrap">
+          <span className={`qll-price-badge${plan.featured ? ' qll-price-badge--trial' : ''}`}>{plan.badge}</span>
+          {plan.featured ? <p className="qll-price-nocard">No credit card required.</p> : null}
+        </div>
+      </div>
+
+      <div className="qll-price-amount">
+        <span className="qll-price-figure">{plan.price}</span>
+        {plan.priceSuffix && <span className="qll-price-suffix">{plan.priceSuffix}</span>}
+      </div>
+      <p className="qll-price-note">{plan.note}</p>
+
+      <div className="qll-price-rule" />
+
+      <ul>
+        {plan.features.map((feature) => (
+          <li key={feature}>
+            <span className="qll-price-check" aria-hidden="true">
+              <Check className="h-3 w-3" strokeWidth={3} />
+            </span>
+            {feature.startsWith('Contact:') ? (
+              <span>
+                Contact:{' '}
+                <a href="mailto:sales@highvolt.tech">sales@highvolt.tech</a>
+              </span>
+            ) : (
+              <span>{feature}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <a
+        className={`qll-price-cta ${plan.featured ? 'qll-price-cta--solid' : ''}`}
+        href={plan.href}
+        {...(plan.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {plan.cta}
+        <span aria-hidden="true">→</span>
+      </a>
+    </article>
+  );
+}
 
 const YOUTUBE_EMBED =
   'https://www.youtube-nocookie.com/embed/SElwFjDrqLI?autoplay=1&rel=0&modestbranding=1';
@@ -352,7 +444,14 @@ const presenceOffices = [
 
 export default function QuantumLedgerLinkPage() {
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const [searchParams] = useSearchParams();
   const [howTab, setHowTab] = useState(0);
+  const productSlug = searchParams.get('product');
+
+  useEffect(() => {
+    const product = productNav.find((item) => item.slug === productSlug);
+    if (product) setHowTab(product.tab);
+  }, [productSlug]);
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -545,20 +644,20 @@ export default function QuantumLedgerLinkPage() {
                 'Invoice to Pay': {
                   href: INVOICE_DEMO_URL,
                   label: 'Play the invoice to pay demo',
-                  thumb: '/qll/invoice-to-pay-thumbnail.jpg',
-                  alt: 'Email-to-payment invoice automation',
+                  thumb: '/images/01_LedgerLine---See-LedgerLine-in-Action.png',
+                  alt: 'See LedgerLine in action',
                 },
                 'Invoice to Cash': {
                   href: APPROVAL_DEMO_URL,
-                  label: 'Play the invoice approval demo',
-                  thumb: '/qll/invoice-approval-thumbnail.png',
-                  alt: 'Invoice approval workflow',
+                  label: 'Play the invoice to cash demo',
+                  thumb: '/images/02_LedgerLine---Invoice-to-Cash.png',
+                  alt: 'Invoice-to-cash, automated',
                 },
                 'Team Expenses Mgt': {
                   href: TEAM_DEMO_URL,
                   label: 'Play the team expenses demo',
-                  thumb: '/qll/team-expense-demo-thumbnail.png',
-                  alt: 'Employee expense reimbursement',
+                  thumb: '/images/03_Team-Expenses,-End-to-End.png',
+                  alt: 'Team expenses, end to end',
                 },
               }[flow.title];
 
@@ -647,8 +746,8 @@ export default function QuantumLedgerLinkPage() {
                 aria-label="Play the document approval demo"
               >
                 <img
-                  src="/qll/expense-demo-thumbnail.png"
-                  alt="Document approval"
+                  src="/images/04_LedgerLine-Duplicate-Invoice.png"
+                  alt="Stop duplicate invoices"
                   width="1280"
                   height="720"
                 />
@@ -674,8 +773,8 @@ export default function QuantumLedgerLinkPage() {
                 aria-label="Play the bank to books demo"
               >
                 <img
-                  src="/qll/bank-to-books-thumbnail.png"
-                  alt="Bank statements to financial reports"
+                  src="/images/05_Bank-Transactions-to-Financials-in-Minutes.png"
+                  alt="Bank transactions to financials in minutes"
                   width="1280"
                   height="720"
                 />
@@ -793,6 +892,21 @@ export default function QuantumLedgerLinkPage() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="s paper qll-pricing" id="pricing">
+          <div className="wrap">
+            <div className="qll-pricing-head r">
+              <h2>Simple pricing for every stage</h2>
+              <p>Start free, then scale with confidence.</p>
+            </div>
+
+            <div className="qll-pricing-grid r">
+              {pricingPlans.map((plan) => (
+                <PricingCard key={plan.name} plan={plan} />
+              ))}
             </div>
           </div>
         </section>
