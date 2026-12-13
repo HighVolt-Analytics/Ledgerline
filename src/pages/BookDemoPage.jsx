@@ -119,7 +119,6 @@ function validate(values) {
     errors.phone = 'Please enter a valid phone number.';
   }
   if (!values.org.trim()) errors.org = 'Please enter your business or accounting firm.';
-  if (!values.consent) errors.consent = 'Please confirm so we can contact you.';
   return errors;
 }
 
@@ -456,7 +455,7 @@ export default function BookDemoPage() {
     const payload = buildBookingPayload({
       form: {
         get: (name) => {
-          if (name === 'consent') return values.consent ? 'yes' : '';
+          if (name === 'consent') return 'yes';
           if (name === 'size') return [values.size, values.partner ? PARTNER : ''].filter(Boolean).join(' — ');
           return String(values[name] ?? '');
         },
@@ -586,7 +585,7 @@ export default function BookDemoPage() {
                   onSubmit={onSubmit}
                   noValidate
                 >
-                  <fieldset className={`book-fieldset book-contact${errors.consent ? ' has-error' : ''}`}>
+                  <fieldset className="book-fieldset book-contact">
                     <legend>Contact details</legend>
                     <div className="book-row">
                       <div className={`book-field${errors.first ? ' has-error' : ''}`}>
@@ -675,19 +674,6 @@ export default function BookDemoPage() {
                         <span className="err">{errors.country}</span>
                       </div>
                     </div>
-                    <label className="book-consent">
-                      <input
-                        type="checkbox"
-                        name="consent"
-                        value="yes"
-                        checked={values.consent}
-                        onChange={(event) => setField('consent', event.target.checked)}
-                      />
-                      <span>
-                        I agree to High Volt Analytics contacting me about this demonstration.
-                      </span>
-                    </label>
-                    <span className="err">{errors.consent}</span>
                   </fieldset>
 
                   {stage === 'times' ? (

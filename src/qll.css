@@ -2980,6 +2980,8 @@ a.how-tab:hover{
 }
 .how-tab-video{margin:18px auto 0;max-width:960px}
 .how-tab-video[hidden]{display:none}
+.how-tab-video .play{display:none}
+.how-tab-video .video-btn img{opacity:1}
 #team .team-proof{
   display:flex;
   flex-wrap:wrap;
