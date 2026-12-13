@@ -8,6 +8,13 @@ export const CONTACT = 'arup@highvolt.tech'
 /** Shared booking v2 site id for Ledgerline. Do not reuse another site's id. */
 export const BOOKING_V2_SITE = 'ledgerline'
 
+/** Reuse an enquiry key only when a retry contains the same customer details. */
+export function enquiryAttemptForDetails(previous, details, createKey) {
+  const fingerprint = JSON.stringify(details)
+  if (previous?.key && previous.fingerprint === fingerprint) return previous
+  return { key: createKey(), fingerprint }
+}
+
 const CAL_WEEKDAYS = Object.freeze(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
 
 export const COMMON_TIME_ZONES = Object.freeze([

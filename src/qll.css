@@ -3619,6 +3619,7 @@ select.book-input{
 .demo-pop__backdrop{
   position:absolute;inset:0;border:0;padding:0;margin:0;cursor:pointer;
   background:rgba(4,10,16,.86);backdrop-filter:blur(10px);
+  opacity:1;transition:opacity .32s ease;
 }
 .demo-pop__card{
   position:relative;z-index:1;width:min(1040px,100%);max-height:calc(100dvh - 48px);overflow:auto;
@@ -3629,7 +3630,11 @@ select.book-input{
     #05080c url('/images/demo-popup-bg.png') right center / cover no-repeat;
   box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
   animation:demo-pop-in .45s cubic-bezier(.2,.7,.2,1);
+  opacity:1;transform:scale(1);transition:opacity .32s ease,transform .32s cubic-bezier(.2,.7,.2,1);
 }
+.demo-pop--closing{pointer-events:none}
+.demo-pop--closing .demo-pop__backdrop{opacity:0}
+.demo-pop--closing .demo-pop__card{opacity:0;transform:scale(.96)}
 .demo-pop__top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;padding-right:48px}
 .demo-pop__brand{display:flex;align-items:center;gap:12px;min-width:0}
 .demo-pop__logo{height:40px;width:auto;flex-shrink:0;display:block}
@@ -3696,6 +3701,20 @@ select.book-input{
   transition:filter .2s ease, transform .2s ease;
 }
 .demo-pop__cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.demo-pop__cta:disabled{cursor:wait;filter:none;transform:none;opacity:.82}
+.demo-pop__spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:demo-pop-spin .75s linear infinite}
+.demo-pop__error{margin:0;text-align:center;color:#b42318;font-size:12px;line-height:1.45}
+.demo-pop__success{display:grid;justify-items:center;gap:14px;padding:20px 4px;text-align:center}
+.demo-pop__success-mark{display:grid;place-items:center;width:68px;height:68px;color:#14944a}
+.demo-pop__success-mark svg{width:68px;height:68px;overflow:visible}
+.demo-pop__success-mark circle{fill:rgba(61,220,132,.12);stroke:#14944a;stroke-width:2}
+.demo-pop__success-mark path{fill:none;stroke:#14944a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32;stroke-dashoffset:32;animation:demo-pop-check .55s .12s ease-out forwards}
+.demo-pop__success h3{margin:0;color:#17141f;font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1.1}
+.demo-pop__success p{max-width:28ch;margin:0;color:#4b5563;font-size:15px;line-height:1.55}
+.demo-pop__launcher{position:fixed;right:20px;bottom:20px;z-index:10040;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(90deg,#14944a 0%,#3DDC84 100%);color:#fff;font:600 15px "DM Sans",sans-serif;box-shadow:0 10px 24px rgba(20,148,74,.32);cursor:pointer;transition:filter .2s ease,transform .2s ease}
+.demo-pop__launcher:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.demo-pop__launcher:focus-visible{outline:2px solid #7dffa8;outline-offset:3px}
+.demo-pop__toast{position:fixed;left:50%;bottom:82px;z-index:10060;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border:1px solid rgba(125,255,168,.28);border-radius:14px;background:#10251a;color:#f4fff8;font:500 14px/1.4 "DM Sans",sans-serif;box-shadow:0 14px 36px rgba(0,0,0,.24);text-align:center;transform:translateX(-50%);animation:demo-pop-toast-in .22s ease-out}
 .demo-pop__cta:focus-visible,.demo-pop__close:focus-visible,.demo-pop__backdrop:focus-visible{outline:2px solid #7dffa8;outline-offset:3px}
 .demo-pop__note{text-align:center;font-size:12px;line-height:1.4;color:rgba(23,20,31,.5)}
 .demo-pop__close{
@@ -3716,6 +3735,9 @@ select.book-input{
 }
 .demo-pop__sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @keyframes demo-pop-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes demo-pop-spin{to{transform:rotate(360deg)}}
+@keyframes demo-pop-check{to{stroke-dashoffset:0}}
+@keyframes demo-pop-toast-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 @media (max-width:860px){
   .demo-pop{padding:16px;align-items:end}
   .demo-pop__card{padding:22px 18px 18px;border-radius:22px}
@@ -3734,5 +3756,7 @@ select.book-input{
   .demo-pop__stats li{padding:10px 10px 12px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){
-  .demo-pop__cta{transition:none}
+  .demo-pop__cta,.demo-pop__launcher,.demo-pop__card,.demo-pop__backdrop,.demo-pop__toast{transition:none;animation:none}
+  .demo-pop__spinner{animation:none;border-top-color:rgba(255,255,255,.45);border-right-color:#fff}
+  .demo-pop__success-mark path{animation:none;stroke-dashoffset:0}
 }
