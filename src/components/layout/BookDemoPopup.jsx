@@ -8,6 +8,8 @@ const API_BASE = import.meta.env.DEV ? '/booking-api' : 'https://func-qvm-bookde
 const V2_API_BASE = String(import.meta.env.VITE_BOOKING_V2_API_BASE || '').trim() || API_BASE;
 const TURNSTILE_SITE_KEY = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+const TURNSTILE_TOKEN_TTL_MS = 4 * 60 * 1000;
+const TURNSTILE_TOKEN_TIMEOUT_MS = 20 * 1000;
 let turnstileLoading;
 function loadTurnstile() {
   if (window.turnstile) return Promise.resolve(window.turnstile);
@@ -21,6 +23,82 @@ function loadTurnstile() {
   });
   return turnstileLoading;
 }
+
+function markEnquiryTiming(stage) {
+  try {
+    performance.mark(`ledgerline-enquiry-${stage}`);
+  } catch {
+    // Performance marks are optional and never block an enquiry.
+  }
+}
+
+function failTurnstileRequest(tokenRef, pendingRef, message) {
+  tokenRef.current = null;
+  const pending = pendingRef.current;
+  if (!pending) return;
+  pendingRef.current = null;
+  window.clearTimeout(pending.timeout);
+  pending.reject(new Error(message));
+}
+
+async function requestEnquiryToken({ containerRef, widgetRef, turnstileRef, tokenRef, pendingRef, executedRef }) {
+  const turnstile = await loadTurnstile();
+  if (!containerRef.current) throw new Error('The security check could not be completed. Please try again.');
+
+  if (widgetRef.current === null) {
+    let renderedId = null;
+    renderedId = turnstile.render(containerRef.current, {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: 'book_demo',
+      size: 'invisible',
+      callback: (token) => {
+        if (widgetRef.current !== renderedId) return;
+        if (typeof token !== 'string' || !token.trim()) {
+          failTurnstileRequest(tokenRef, pendingRef, 'The security check could not be completed. Please try again.');
+          return;
+        }
+        tokenRef.current = { value: token, expiresAt: Date.now() + TURNSTILE_TOKEN_TTL_MS };
+        markEnquiryTiming('token-available');
+        const pending = pendingRef.current;
+        if (!pending) return;
+        pendingRef.current = null;
+        window.clearTimeout(pending.timeout);
+        pending.resolve(token);
+      },
+      'error-callback': () => failTurnstileRequest(tokenRef, pendingRef, 'The security check could not be completed. Please try again.'),
+      'expired-callback': () => failTurnstileRequest(tokenRef, pendingRef, 'The security check expired. Please try again.'),
+    });
+    widgetRef.current = renderedId;
+    turnstileRef.current = turnstile;
+  }
+
+  const cached = tokenRef.current;
+  if (cached && cached.expiresAt - Date.now() > 30_000) return cached.value;
+  if (pendingRef.current) return pendingRef.current.promise;
+
+  tokenRef.current = null;
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+  const pending = { promise, resolve, reject, timeout: null };
+  pending.timeout = window.setTimeout(() => {
+    if (pendingRef.current !== pending) return;
+    pendingRef.current = null;
+    tokenRef.current = null;
+    reject(new Error('The security check is taking too long. Please try again.'));
+  }, TURNSTILE_TOKEN_TIMEOUT_MS);
+  pendingRef.current = pending;
+
+  try {
+    if (executedRef.current) turnstile.reset(widgetRef.current);
+    executedRef.current = true;
+    turnstile.execute(widgetRef.current);
+  } catch {
+    failTurnstileRequest(tokenRef, pendingRef, 'The security check could not be completed. Please try again.');
+  }
+  return promise;
+}
+
 const api = createBookingApi({ baseUrl: API_BASE, v2BaseUrl: V2_API_BASE });
 
 const STATS = [
@@ -113,6 +191,10 @@ export default function BookDemoPopup() {
   const formRef = useRef(null);
   const captchaRef = useRef(null);
   const widgetRef = useRef(null);
+  const turnstileRef = useRef(null);
+  const tokenRef = useRef(null);
+  const pendingTokenRef = useRef(null);
+  const tokenExecutedRef = useRef(false);
   const enquiryAttemptRef = useRef(null);
   const submitLockRef = useRef(false);
   const sentRef = useRef(false);
@@ -187,6 +269,32 @@ export default function BookDemoPopup() {
     };
   }, [open, onBookDemoPage]);
 
+  useEffect(() => {
+    if (!open || onBookDemoPage || !TURNSTILE_SITE_KEY) return undefined;
+
+    // Load and execute while the customer fills the form; submission can use
+    // this token immediately if it is still fresh.
+    void requestEnquiryToken({
+      containerRef: captchaRef,
+      widgetRef,
+      turnstileRef,
+      tokenRef,
+      pendingRef: pendingTokenRef,
+      executedRef: tokenExecutedRef,
+    }).catch(() => {});
+
+    return () => {
+      failTurnstileRequest(tokenRef, pendingTokenRef, 'The security check could not be completed. Please try again.');
+      tokenRef.current = null;
+      if (widgetRef.current !== null && turnstileRef.current) {
+        turnstileRef.current.remove(widgetRef.current);
+        widgetRef.current = null;
+        turnstileRef.current = null;
+      }
+      tokenExecutedRef.current = false;
+    };
+  }, [open, onBookDemoPage]);
+
   const clearTimers = () => {
     for (const timer of timersRef.current) window.clearTimeout(timer);
     timersRef.current = [];
@@ -221,6 +329,7 @@ export default function BookDemoPopup() {
   const onSubmit = async (event) => {
     event.preventDefault();
     if (submitLockRef.current || submitting || sent) return;
+    markEnquiryTiming('click');
     submitLockRef.current = true;
     setSubmitting(true);
     setMessage('');
@@ -239,19 +348,19 @@ export default function BookDemoPopup() {
         () => window.crypto.randomUUID(),
       );
       const turnstileStarted = performance.now();
-      const turnstile = await loadTurnstile();
-      const turnstileToken = await new Promise((resolve, reject) => {
-        widgetRef.current = turnstile.render(captchaRef.current, {
-          sitekey: TURNSTILE_SITE_KEY,
-          action: 'book_demo',
-          size: 'invisible',
-          callback: resolve,
-          'error-callback': () => reject(new Error('The security check could not be completed. Please try again.')),
-          'expired-callback': () => reject(new Error('The security check expired. Please try again.')),
-        });
-        turnstile.execute(widgetRef.current);
+      const turnstileToken = await requestEnquiryToken({
+        containerRef: captchaRef,
+        widgetRef,
+        turnstileRef,
+        tokenRef,
+        pendingRef: pendingTokenRef,
+        executedRef: tokenExecutedRef,
       });
       const turnstileTokenMs = Math.round(performance.now() - turnstileStarted);
+      // Tokens are single-use. Discard before sending, including on network
+      // failure, so a retry always obtains a fresh proof.
+      tokenRef.current = null;
+      markEnquiryTiming('api-request-start');
       const result = await api.submitEnquiry({
         site: 'ledgerline',
         source: 'homepage_popup',
@@ -263,11 +372,13 @@ export default function BookDemoPopup() {
         turnstileToken,
         clientTimings: { turnstileTokenMs },
       });
+      markEnquiryTiming('api-response');
       if (result.httpStatus !== 200 || result.body?.status !== 'received') {
         if (result.body?.status === 'rate_limited') throw new Error('Too many attempts. Please wait a little and try again.');
         if (result.body?.status === 'verification_failed' || result.body?.status === 'verification_unavailable') throw new Error('The security check could not be completed. Please try again.');
         throw new Error('We could not send your enquiry. Please try again or email arup@highvolt.tech.');
       }
+      markEnquiryTiming('success-animation');
       setSent(true);
       sentRef.current = true;
       setMessage('');
@@ -286,12 +397,18 @@ export default function BookDemoPopup() {
       const expected = /^(The form is temporarily unavailable|The security check|Security check|Too many attempts)/.test(error?.message || '');
       setMessage(expected ? error.message : 'We could not send your enquiry. Please check your connection and try again, or email arup@highvolt.tech.');
     } finally {
-      if (widgetRef.current !== null && window.turnstile) {
-        window.turnstile.remove(widgetRef.current);
-        widgetRef.current = null;
-      }
       submitLockRef.current = false;
       setSubmitting(false);
+      if (!sentRef.current && open && !onBookDemoPage && TURNSTILE_SITE_KEY) {
+        void requestEnquiryToken({
+          containerRef: captchaRef,
+          widgetRef,
+          turnstileRef,
+          tokenRef,
+          pendingRef: pendingTokenRef,
+          executedRef: tokenExecutedRef,
+        }).catch(() => {});
+      }
     }
   };
 
