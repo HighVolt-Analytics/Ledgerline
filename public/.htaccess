@@ -21,6 +21,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
 
 # Pages always revalidate so a new release (and its versioned partner assets) is picked up at once.
+# Releases keep a fixed timestamp, so the server must be told index.html changed.
 # Hostinger's LiteSpeed applies its long caching via mod_expires, so set the HTML rule there too.
 <IfModule mod_expires.c>
   ExpiresActive On
