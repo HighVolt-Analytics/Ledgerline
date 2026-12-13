@@ -1,8 +1,27 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { bookDemoPath } from '../../data/navigation';
+import { createBookingApi } from '../../lib/bookingClient';
 
 const STORAGE_KEY = 'll-book-demo-popup';
+const API_BASE = import.meta.env.DEV ? '/booking-api' : 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net';
+const V2_API_BASE = String(import.meta.env.VITE_BOOKING_V2_API_BASE || '').trim() || API_BASE;
+const TURNSTILE_SITE_KEY = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+let turnstileLoading;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  turnstileLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = TURNSTILE_SRC;
+    script.async = true;
+    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Security check unavailable.'));
+    script.onerror = () => { turnstileLoading = null; reject(new Error('Security check unavailable.')); };
+    document.head.appendChild(script);
+  });
+  return turnstileLoading;
+}
+const api = createBookingApi({ baseUrl: API_BASE, v2BaseUrl: V2_API_BASE });
 
 const STATS = [
   { value: '40%', label: 'Cost savings', icon: 'coins' },
@@ -86,12 +105,17 @@ function FieldIcon({ name }) {
 
 export default function BookDemoPopup() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
+  const captchaRef = useRef(null);
+  const widgetRef = useRef(null);
+  const enquiryKeyRef = useRef(null);
   const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState('');
+  const [sent, setSent] = useState(false);
   const onBookDemoPage = pathname === bookDemoPath;
 
   useEffect(() => {
@@ -101,6 +125,10 @@ export default function BookDemoPopup() {
     }
     setOpen(true);
   }, [onBookDemoPage]);
+
+  useEffect(() => () => {
+    if (widgetRef.current !== null && window.turnstile) window.turnstile.remove(widgetRef.current);
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -145,18 +173,51 @@ export default function BookDemoPopup() {
     setOpen(false);
   };
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
+    if (submitting || sent) return;
+    setSubmitting(true);
+    setMessage('');
     const data = new FormData(event.currentTarget);
-    const lead = {
-      name: String(data.get('name') ?? '').trim(),
-      email: String(data.get('email') ?? '').trim(),
-      company: String(data.get('company') ?? '').trim(),
-      phone: String(data.get('phone') ?? '').trim(),
-    };
-    rememberDismissed();
-    setOpen(false);
-    navigate(`${bookDemoPath}?calendar=1`, { state: { lead, calendar: true } });
+    try {
+      if (!TURNSTILE_SITE_KEY || !window.crypto?.randomUUID) throw new Error('The form is temporarily unavailable. Please try again later.');
+      const turnstile = await loadTurnstile();
+      const turnstileToken = await new Promise((resolve, reject) => {
+        widgetRef.current = turnstile.render(captchaRef.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: 'book_demo',
+          size: 'invisible',
+          callback: resolve,
+          'error-callback': () => reject(new Error('The security check could not be completed. Please try again.')),
+          'expired-callback': () => reject(new Error('The security check expired. Please try again.')),
+        });
+        turnstile.execute(widgetRef.current);
+      });
+      const result = await api.submitEnquiry({
+        site: 'ledgerline',
+        source: 'homepage_popup',
+        fullName: String(data.get('name') ?? '').trim(),
+        workEmail: String(data.get('email') ?? '').trim(),
+        company: String(data.get('company') ?? '').trim(),
+        phoneNumber: String(data.get('phone') ?? '').trim(),
+        idempotencyKey: (enquiryKeyRef.current ||= window.crypto.randomUUID()),
+        turnstileToken,
+      });
+      if (result.httpStatus !== 200 || result.body?.status !== 'received') {
+        throw new Error(result.body?.status === 'rate_limited' ? 'Too many attempts. Please wait and try again.' : 'We could not send your enquiry. Please try again or email arup@highvolt.tech.');
+      }
+      setSent(true);
+      setMessage('Thanks for getting in touch. We will contact you shortly.');
+      rememberDismissed();
+    } catch (error) {
+      setMessage(error?.message || 'We could not send your enquiry. Please try again.');
+    } finally {
+      if (widgetRef.current !== null && window.turnstile) {
+        window.turnstile.remove(widgetRef.current);
+        widgetRef.current = null;
+      }
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -237,10 +298,12 @@ export default function BookDemoPopup() {
               </span>
               <input name="phone" type="tel" autoComplete="tel" placeholder="Phone Number" aria-label="Phone Number" />
             </label>
-            <button className="demo-pop__cta" type="submit">
-              Get in Touch
-              <span aria-hidden="true">→</span>
+            <div ref={captchaRef} aria-hidden="true" />
+            <button className="demo-pop__cta" type="submit" disabled={submitting || sent}>
+              {submitting ? 'Sending…' : sent ? 'Enquiry sent' : 'Get in Touch'}
+              {!submitting && <span aria-hidden="true">→</span>}
             </button>
+            {message && <p className="demo-pop__note" role="status">{message}</p>}
             <p className="demo-pop__note">30 minutes · Personalised ROI assessment · No obligation</p>
           </form>
         </div>
