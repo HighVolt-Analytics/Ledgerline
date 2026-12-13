@@ -2361,6 +2361,25 @@
   }
 }
 
+.tour-cta {
+  border-color: rgba(47, 212, 181, 0.9);
+  color: #f4fffb;
+  background: rgba(47, 212, 181, 0.1);
+  box-shadow:
+    0 0 0 1px rgba(47, 212, 181, 0.28),
+    0 0 16px rgba(47, 212, 181, 0.16);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tour-cta:hover {
+  border-color: #2fd4b5;
+  color: #fff;
+  background: rgba(47, 212, 181, 0.18);
+  box-shadow:
+    0 0 0 1px rgba(47, 212, 181, 0.55),
+    0 0 22px rgba(47, 212, 181, 0.28);
+}
+
 .partner-cta-wrap {
   position: relative;
   display: inline-flex;

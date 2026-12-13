@@ -156,7 +156,7 @@ export default function BookDemoPopup() {
     };
     rememberDismissed();
     setOpen(false);
-    navigate(bookDemoPath, { state: { lead } });
+    navigate(`${bookDemoPath}?calendar=1`, { state: { lead, calendar: true } });
   };
 
   return (
@@ -183,7 +183,6 @@ export default function BookDemoPopup() {
               <p className="demo-pop__brand-by">by High Volt Analytics</p>
             </div>
           </div>
-          <p className="demo-pop__badge demo-pop__glass">AI Invoice-to-Pay Platform</p>
         </div>
 
         <div className="demo-pop__body">
@@ -195,16 +194,6 @@ export default function BookDemoPopup() {
               Automate invoice-to-pay, eliminate repetitive accounting work and retain complete financial control.
             </p>
             <div className="demo-pop__offer">
-              <p className="demo-pop__promise demo-pop__glass">
-                <span className="demo-pop__mark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-                  </svg>
-                </span>
-                <span>Target measurable savings within the first month.</span>
-              </p>
               <ul className="demo-pop__stats">
                 {STATS.map((item) => (
                   <li key={item.label} className="demo-pop__glass">
@@ -222,7 +211,7 @@ export default function BookDemoPopup() {
 
           <form className="demo-pop__panel" onSubmit={onSubmit}>
             <h3 className="demo-pop__panel-title">
-              Book a <span>Demo</span>
+              Get in <span>Touch</span>
             </h3>
             <label className="demo-pop__field">
               <span className="demo-pop__field-icon">
@@ -249,7 +238,7 @@ export default function BookDemoPopup() {
               <input name="phone" type="tel" autoComplete="tel" placeholder="Phone Number" aria-label="Phone Number" />
             </label>
             <button className="demo-pop__cta" type="submit">
-              Book a Demo
+              Get in Touch
               <span aria-hidden="true">→</span>
             </button>
             <p className="demo-pop__note">30 minutes · Personalised ROI assessment · No obligation</p>

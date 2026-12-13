@@ -212,7 +212,7 @@ export default function LifecycleScrollSection() {
           href={externalLinks.getStarted}
           className="group mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-[0_0_24px_hsl(var(--primary)/0.25)] transition-transform duration-200 hover:scale-[1.02] active:scale-100"
         >
-          Start free tier today
+          Get started
           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
         </a>
       </div>

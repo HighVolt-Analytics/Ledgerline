@@ -32,7 +32,9 @@ import {
 } from '../lib/bookingClient';
 import '../qll.css';
 
-const API_BASE = 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net';
+const API_BASE = import.meta.env.DEV
+  ? '/booking-api'
+  : 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net';
 const V2_API_BASE = String(import.meta.env.VITE_BOOKING_V2_API_BASE || '').trim();
 const SITE_KEY = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -74,29 +76,6 @@ function valuesFromLead(lead) {
   };
 }
 
-const SIZE_OPTIONS = ['Solo / small team', '2–10 people', '11–50 people', '51+ people'];
-
-const SYSTEMS = [
-  'Xero',
-  'QuickBooks',
-  'MYOB',
-  'SAP / Oracle / NetSuite',
-  'Microsoft Dynamics / Business Central',
-  'Tally / Zoho Books',
-  'Other / multiple systems',
-];
-
-const BOTTLENECKS = [
-  'Manual invoice data entry',
-  'Collecting invoices from email',
-  'Slow approval workflows',
-  'Duplicate invoices or payment risk',
-  'PO / GRN / invoice matching',
-  'Supplier onboarding and bank checks',
-  'Bank reconciliation and reporting',
-  'Managing multiple entities or clients',
-];
-
 const EXPECT = [
   [Clock, '30 minutes on video, at a time that suits you.'],
   [Target, 'We map your invoice-to-pay workflow and current ERP.'],
@@ -132,17 +111,14 @@ function scrollToNode(node) {
 
 function validate(values) {
   const errors = {};
-  if (!values.size) errors.size = 'Please select your business or practice size.';
-  if (!values.system) errors.system = 'Please select your accounting or ERP software.';
-  if (!values.bottleneck) errors.bottleneck = 'Please select your biggest bottleneck.';
-  if (!values.first.trim()) errors.first = 'Please enter your first name.';
+  if (!values.country) errors.country = 'Please select your country.';
   if (!values.last.trim()) errors.last = 'Please enter your last name.';
+  if (!values.first.trim()) errors.first = 'Please enter your first name.';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email.trim())) errors.email = 'Please enter a valid email address.';
   if (values.phone.trim() && !/^[0-9+()\s.-]{6,32}$/.test(values.phone.trim())) {
     errors.phone = 'Please enter a valid phone number.';
   }
   if (!values.org.trim()) errors.org = 'Please enter your business or accounting firm.';
-  if (!values.country) errors.country = 'Please select your country.';
   if (!values.consent) errors.consent = 'Please confirm so we can contact you.';
   return errors;
 }
@@ -285,11 +261,14 @@ function CountryCombobox({ id, value, options, disabled, invalid, onChange }) {
 }
 
 export default function BookDemoPage() {
-  const lead = useLocation().state?.lead;
+  const location = useLocation();
+  const locationState = location.state;
+  const lead = locationState?.lead;
+  const openCalendar = Boolean(locationState?.calendar) || new URLSearchParams(location.search).get('calendar') === '1';
   const api = useRef(createBookingApi({ baseUrl: API_BASE, v2BaseUrl: V2_API_BASE || API_BASE })).current;
   const [values, setValues] = useState(() => valuesFromLead(lead));
   const [errors, setErrors] = useState({});
-  const [stage, setStage] = useState('questions');
+  const [stage, setStage] = useState(openCalendar ? 'times' : 'questions');
   const [days, setDays] = useState([]);
   const [marketZone, setMarketZone] = useState(null);
   const [date, setDate] = useState(null);
@@ -317,9 +296,26 @@ export default function BookDemoPage() {
   useEffect(() => {
     document.body.classList.add('qll-page');
     document.title = 'Book a demo — Quantum Ledger Line';
-    window.scrollTo(0, 0);
+    if (!openCalendar) window.scrollTo(0, 0);
     return () => document.body.classList.remove('qll-page');
   }, []);
+
+  useEffect(() => {
+    if (!openCalendar) return undefined;
+    let cancelled = false;
+    loadTimes().then((loaded) => {
+      if (cancelled || !loaded) return;
+      requestAnimationFrame(() => {
+        const node = stepRef.current;
+        if (!node) return;
+        node.style.scrollMarginTop = '96px';
+        node.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [openCalendar]);
 
   useEffect(() => {
     if (stage !== 'times') return undefined;
@@ -572,7 +568,11 @@ export default function BookDemoPage() {
           <div className="wrap">
             <span className="eyebrow">Book a Demo</span>
             <h1 className="h1">See your workflow, done for you.</h1>
-            <p className="lead">Four quick questions. We’ll tailor a 30-minute demonstration to your invoice-to-pay workflow.</p>
+            <p className="lead">
+              {openCalendar
+                ? 'Choose a date and time for your demonstration.'
+                : 'Add your contact details, then choose a date and time.'}
+            </p>
           </div>
         </section>
 
@@ -580,100 +580,14 @@ export default function BookDemoPage() {
           <div className="wrap book-split">
             <div className="book-panel">
               {showingForm ? (
-                <form className="book-form" ref={formRef} onSubmit={onSubmit} noValidate>
-                  <fieldset className={`book-fieldset${errors.size ? ' has-error' : ''}`}>
-                    <legend>
-                      <span className="n">01</span>Business or practice size
-                    </legend>
-                    <div className="choice-grid choice-grid--4" role="radiogroup" aria-label="Business or practice size">
-                      {SIZE_OPTIONS.map((label) => (
-                        <Choice
-                          key={label}
-                          name="size"
-                          value={label}
-                          center
-                          checked={values.size === label}
-                          onChange={() => setField('size', label)}
-                        >
-                          {label}
-                        </Choice>
-                      ))}
-                    </div>
-                    <Choice
-                      name="partner"
-                      type="checkbox"
-                      value="yes"
-                      checked={values.partner}
-                      onChange={() => setField('partner', !values.partner)}
-                    >
-                      {PARTNER}
-                    </Choice>
-                    <span className="err">{errors.size}</span>
-                  </fieldset>
-
-                  <fieldset className="book-fieldset">
-                    <legend>
-                      <span className="n">02</span>Current accounting system
-                    </legend>
-                    <div className={`book-field${errors.system ? ' has-error' : ''}`}>
-                      <label htmlFor="sys">What accounting or ERP software do you use?</label>
-                      <select
-                        className="book-input"
-                        id="sys"
-                        name="system"
-                        value={values.system}
-                        aria-invalid={errors.system ? 'true' : undefined}
-                        onChange={(event) => setField('system', event.target.value)}
-                      >
-                        <option value="">Select one</option>
-                        {SYSTEMS.map((system) => (
-                          <option key={system}>{system}</option>
-                        ))}
-                      </select>
-                      <span className="err">{errors.system}</span>
-                    </div>
-                    <div className="book-field">
-                      <label htmlFor="sysname">
-                        System name / details <span className="muted">(optional)</span>
-                      </label>
-                      <input
-                        className="book-input"
-                        id="sysname"
-                        name="systemName"
-                        placeholder="Optional: ERP, invoice volume or existing AP tools"
-                        value={values.systemName}
-                        onChange={(event) => setField('systemName', event.target.value)}
-                      />
-                    </div>
-                  </fieldset>
-
-                  <fieldset className="book-fieldset">
-                    <legend>
-                      <span className="n">03</span>Biggest bottleneck
-                    </legend>
-                    <div className={`book-field${errors.bottleneck ? ' has-error' : ''}`}>
-                      <label htmlFor="bottleneck">What is the biggest bottleneck?</label>
-                      <select
-                        className="book-input"
-                        id="bottleneck"
-                        name="bottleneck"
-                        value={values.bottleneck}
-                        aria-invalid={errors.bottleneck ? 'true' : undefined}
-                        onChange={(event) => setField('bottleneck', event.target.value)}
-                      >
-                        <option value="">Select one</option>
-                        {BOTTLENECKS.map((item) => (
-                          <option key={item}>{item}</option>
-                        ))}
-                      </select>
-                      <span className="err">{errors.bottleneck}</span>
-                    </div>
-                  </fieldset>
-
-                  <fieldset className={`book-fieldset${errors.consent ? ' has-error' : ''}`}>
-                    <legend>
-                      <span className="n">04</span>Contact details
-                    </legend>
+                <form
+                  className="book-form"
+                  ref={formRef}
+                  onSubmit={onSubmit}
+                  noValidate
+                >
+                  <fieldset className={`book-fieldset book-contact${errors.consent ? ' has-error' : ''}`}>
+                    <legend>Contact details</legend>
                     <div className="book-row">
                       <div className={`book-field${errors.first ? ' has-error' : ''}`}>
                         <label htmlFor="first">First name</label>
@@ -778,52 +692,51 @@ export default function BookDemoPage() {
 
                   {stage === 'times' ? (
                     <fieldset
-                      className={`book-fieldset${stepError ? ' has-error' : ''}`}
+                      className={`book-fieldset book-when${stepError ? ' has-error' : ''}`}
                       ref={stepRef}
                       data-booking-step
                     >
-                      <legend tabIndex={-1}>
-                        <span className="n">05</span>Choose a time
-                      </legend>
+                      <legend tabIndex={-1}>Choose a date and time</legend>
                       <div className="book-calendar-head">
                         <p className="book-zone">{zoneNote}</p>
                         <button type="button" className="book-link" disabled={busy} onClick={() => void loadTimes()}>
                           Refresh times
                         </button>
                       </div>
-                      <div className="book-field">
+                      <div className="book-scheduler">
+                      <div className="book-field book-calendar">
                         <div className="book-calendar-nav">
+                          <button
+                            type="button"
+                            className="book-cal-btn"
+                            aria-label="Previous month"
+                            disabled={busy}
+                            onClick={() => setCalMonth((current) => shiftCalendarMonth(current.year, current.month, -1))}
+                          >
+                            ‹
+                          </button>
                           <p className="book-label" id="bk-date-label">
                             {calendar.label}
                           </p>
-                          <div className="book-calendar-actions">
-                            <button
-                              type="button"
-                              className="book-cal-btn"
-                              disabled={busy}
-                              onClick={() => setCalMonth((current) => shiftCalendarMonth(current.year, current.month, -1))}
-                            >
-                              Previous
-                            </button>
-                            <button
-                              type="button"
-                              className="book-cal-btn"
-                              disabled={busy}
-                              onClick={() =>
-                                setCalMonth(calendarMonthForNow(new Date(), marketZone || values.timeZone || detectTimeZone()))
-                              }
-                            >
-                              Today
-                            </button>
-                            <button
-                              type="button"
-                              className="book-cal-btn"
-                              disabled={busy}
-                              onClick={() => setCalMonth((current) => shiftCalendarMonth(current.year, current.month, 1))}
-                            >
-                              Next
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            className="book-cal-btn"
+                            aria-label="Next month"
+                            disabled={busy}
+                            onClick={() => setCalMonth((current) => shiftCalendarMonth(current.year, current.month, 1))}
+                          >
+                            ›
+                          </button>
+                          <button
+                            type="button"
+                            className="book-cal-btn book-cal-btn--today"
+                            disabled={busy}
+                            onClick={() =>
+                              setCalMonth(calendarMonthForNow(new Date(), marketZone || values.timeZone || detectTimeZone()))
+                            }
+                          >
+                            Today
+                          </button>
                         </div>
                         <div className="book-calendar-weekdays" aria-hidden>
                           {calendar.weekdays.map((day) => (
@@ -835,7 +748,7 @@ export default function BookDemoPage() {
                             <button
                               key={`${cell.date}-${cell.inMonth ? 'in' : 'out'}`}
                               type="button"
-                              className={`book-cal-day${cell.selected ? ' is-selected' : ''}${cell.available && cell.inMonth ? ' is-available' : ''}`}
+                              className={`book-cal-day${cell.selected ? ' is-selected' : ''}${cell.available && cell.inMonth ? ' is-available' : ''}${cell.inMonth ? '' : ' is-outside'}`}
                               disabled={cell.disabled || busy}
                               aria-pressed={cell.selected}
                               onClick={() => {
@@ -852,7 +765,7 @@ export default function BookDemoPage() {
                           ))}
                         </div>
                       </div>
-                      <div className="book-field">
+                      <div className="book-field book-times">
                         <span className="book-label" id="bk-time-label">
                           Time <span className="muted">(30 minutes)</span>
                         </span>
@@ -880,6 +793,14 @@ export default function BookDemoPage() {
                           })}
                         </div>
                         <p className="book-hint">{timesHint}</p>
+                      </div>
+                      <p className="book-pick">
+                        {slot && activeDay
+                          ? `Your demo is set for ${activeDay.longLabel} at ${
+                              marketZone ? formatZoneTime(slot.start, marketZone) : formatSydneyTime(slot.start)
+                            }.`
+                          : 'Choose a date, then a time.'}
+                      </p>
                       </div>
                       <span className="err">Please choose a time.</span>
                       <div className={`book-field${tsError ? ' has-error' : ''}`}>

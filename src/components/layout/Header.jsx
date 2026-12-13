@@ -115,7 +115,7 @@ export default function Header() {
             </a>
             <Link
               to={tourPath}
-              className="hidden whitespace-nowrap rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover-elevate active-elevate-2 lg:inline-flex"
+              className="tour-cta hidden whitespace-nowrap rounded-full border px-4 py-2 text-sm hover-elevate active-elevate-2 lg:inline-flex"
             >
               Take a tour
             </Link>
@@ -194,7 +194,7 @@ export default function Header() {
             <Link
               to={tourPath}
               onClick={() => setMenuOpen(false)}
-              className="mt-2 rounded-full border border-border px-4 py-3.5 text-center text-base text-muted-foreground"
+              className="tour-cta mt-2 rounded-full border px-4 py-3.5 text-center text-base"
             >
               Take a tour
             </Link>

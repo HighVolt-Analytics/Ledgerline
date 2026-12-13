@@ -1,8 +1,7 @@
 export const navLinks = [
   { label: 'Product', id: 'product' },
-  { label: 'How it works', id: 'how' },
+  { label: 'Industries', id: 'industries' },
   { label: 'Integrations', id: 'integrations' },
-  { label: "Who it's for", id: 'audience' },
   { label: 'Team', id: 'team' },
   { label: 'Resources', path: '/resources' },
 ];

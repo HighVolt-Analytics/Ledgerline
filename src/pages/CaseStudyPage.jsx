@@ -127,7 +127,7 @@ export default function CaseStudyPage({ study }) {
             implementation plan.
           </p>
           <div className="actions r in">
-            <Link className="btn btn-primary" to={bookDemoPath}>
+            <Link className="btn btn-primary" to={`${bookDemoPath}?calendar=1`}>
               Book a demo
             </Link>
             <a className="btn btn-ghost" href="mailto:sales@highvolt.tech">

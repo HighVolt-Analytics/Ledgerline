@@ -1,18 +1,11 @@
 import { integrations } from '../../data/sections';
 import { integrationLogoMap } from '../../data/integrationLogos';
 
-const ROW_SIZES = [5, 6, 5];
-
-function buildRows(items) {
-  let offset = 0;
-  return ROW_SIZES.map((size) => {
-    const row = items.slice(offset, offset + size);
-    offset += size;
-    return row;
-  });
-}
-
-const ROWS = buildRows(integrations);
+const CLOUD_ROWS = [
+  ['MYOB', 'Xero', 'QuickBooks', 'Tally', 'NetSuite'],
+  ['Zoho', 'Stripe Connect', 'WhatsApp', 'Viber', 'Microsoft 365', 'SAP'],
+  ['Google Drive', 'Slack', 'Oracle', 'Zapier', 'Plaid'],
+];
 
 const INTEGRATION_POINTS = [
   'Email to ERP in 3 clicks.',
@@ -22,14 +15,11 @@ const INTEGRATION_POINTS = [
   'Your data, your control.',
 ];
 
-function IntegrationTile({ name, fade }) {
+function IntegrationTile({ name }) {
   const logo = integrationLogoMap[name];
 
   return (
-    <div
-      className={`integration-tile${fade ? ` integration-tile--fade-${fade}` : ''}`}
-      title={name}
-    >
+    <div className="integration-tile" title={name}>
       <div className="integration-tile-logo-wrap">
         <div
           className="integration-tile-logo"
@@ -46,14 +36,11 @@ function IntegrationCloud() {
   return (
     <div className="integration-cloud-wrap">
       <div className="integration-cloud" aria-label="Supported integrations">
-        {ROWS.map((row, rowIndex) => (
+        {CLOUD_ROWS.map((row, rowIndex) => (
           <div key={rowIndex} className="integration-cloud-row">
-            {row.map((name, colIndex) => {
-              const fade =
-                colIndex === 0 ? 'start' : colIndex === row.length - 1 ? 'end' : null;
-
-              return <IntegrationTile key={name} name={name} fade={fade} />;
-            })}
+            {row.map((name) => (
+              <IntegrationTile key={name} name={name} />
+            ))}
           </div>
         ))}
       </div>
