@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import Logo from '../ui/Logo';
-import { navLinks, externalLinks, tourPath, partnershipPath } from '../../data/navigation';
+import { navLinks, productNav, externalLinks, tourPath, partnershipPath, productsPath } from '../../data/navigation';
 import { scrollToSection } from '../../utils/scroll';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [productOpen, setProductOpen] = useState(false);
+  const productMenuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
@@ -28,7 +30,24 @@ export default function Header() {
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname]);
+    setProductOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!productOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (!productMenuRef.current?.contains(event.target)) setProductOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setProductOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [productOpen]);
 
   useEffect(() => {
     if (!isHome) return;
@@ -52,11 +71,19 @@ export default function Header() {
 
   const goToSection = (id) => {
     setMenuOpen(false);
+    setProductOpen(false);
     if (isHome) {
       scrollToSection(id);
       return;
     }
     navigate(`/#${id}`);
+  };
+
+  const goToProduct = (slug) => {
+    setMenuOpen(false);
+    setProductOpen(false);
+    navigate({ pathname: '/', search: `?product=${slug}`, hash: 'product' });
+    if (isHome) window.setTimeout(() => scrollToSection('product'), 80);
   };
 
   return (
@@ -81,7 +108,39 @@ export default function Header() {
 
           <div className="hidden items-center gap-3 xl:flex xl:gap-4 2xl:gap-6">
             {navLinks.map((link, i) =>
-              link.path ? (
+              link.menu === 'products' ? (
+                <div key={`${link.label}-${i}`} className="relative" ref={productMenuRef}>
+                  <button
+                    type="button"
+                    aria-expanded={productOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setProductOpen((open) => !open)}
+                    className="group relative inline-flex items-center gap-1 whitespace-nowrap text-[13px] text-muted-foreground transition-colors hover:text-foreground 2xl:text-sm"
+                  >
+                    {link.label}
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${productOpen ? 'rotate-180' : ''}`} />
+                    <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-primary transition-all duration-200 group-hover:w-full" />
+                  </button>
+                  {productOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute left-0 top-full z-50 mt-3 min-w-[220px] rounded-xl border border-border bg-background py-1.5 shadow-lg"
+                    >
+                      {productNav.map((product) => (
+                        <button
+                          key={product.slug}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => goToProduct(product.slug)}
+                          className="block w-full px-4 py-2.5 text-left text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                        >
+                          {product.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : link.path ? (
                 <Link
                   key={`${link.label}-${i}`}
                   to={link.path}
@@ -164,7 +223,16 @@ export default function Header() {
 
           <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-6 pb-8 pt-4">
             {navLinks.map((link, i) =>
-              link.path ? (
+              link.menu === 'products' ? (
+                <Link
+                  key={`mobile-${link.label}-${i}`}
+                  to={productsPath}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl px-4 py-4 text-left text-lg font-medium text-foreground hover-elevate"
+                >
+                  {link.label}
+                </Link>
+              ) : link.path ? (
                 <Link
                   key={`mobile-${link.label}-${i}`}
                   to={link.path}
