@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { bookDemoPath } from '../../data/navigation';
-import { createBookingApi } from '../../lib/bookingClient';
+import { createBookingApi, enquiryAttemptForDetails } from '../../lib/bookingClient';
 
 const STORAGE_KEY = 'll-book-demo-popup';
 const API_BASE = import.meta.env.DEV ? '/booking-api' : 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net';
@@ -109,29 +109,51 @@ export default function BookDemoPopup() {
   const descriptionId = useId();
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
+  const launcherRef = useRef(null);
+  const formRef = useRef(null);
   const captchaRef = useRef(null);
   const widgetRef = useRef(null);
-  const enquiryKeyRef = useRef(null);
+  const enquiryAttemptRef = useRef(null);
+  const submitLockRef = useRef(false);
+  const sentRef = useRef(false);
+  const wasOpenRef = useRef(false);
+  const timersRef = useRef([]);
   const [open, setOpen] = useState(false);
+  const [showLauncher, setShowLauncher] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [toast, setToast] = useState(false);
   const onBookDemoPage = pathname === bookDemoPath;
 
   useEffect(() => {
-    if (onBookDemoPage || alreadyDismissed()) {
+    if (onBookDemoPage) {
       setOpen(false);
+      setShowLauncher(false);
+      return;
+    }
+    if (alreadyDismissed()) {
+      setOpen(false);
+      setShowLauncher(true);
       return;
     }
     setOpen(true);
+    setShowLauncher(false);
   }, [onBookDemoPage]);
 
   useEffect(() => () => {
     if (widgetRef.current !== null && window.turnstile) window.turnstile.remove(widgetRef.current);
+    for (const timer of timersRef.current) window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) {
+      if (wasOpenRef.current && !onBookDemoPage) window.requestAnimationFrame(() => launcherRef.current?.focus());
+      wasOpenRef.current = false;
+      return undefined;
+    }
+    wasOpenRef.current = true;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -139,8 +161,7 @@ export default function BookDemoPopup() {
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
-        rememberDismissed();
-        setOpen(false);
+        dismiss();
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
@@ -164,23 +185,60 @@ export default function BookDemoPopup() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [open]);
+  }, [open, onBookDemoPage]);
 
-  if (!open) return null;
+  const clearTimers = () => {
+    for (const timer of timersRef.current) window.clearTimeout(timer);
+    timersRef.current = [];
+  };
 
   const dismiss = () => {
+    if (submitLockRef.current) return;
+    clearTimers();
     rememberDismissed();
     setOpen(false);
+    setClosing(false);
+    setShowLauncher(!onBookDemoPage);
+    if (sentRef.current) {
+      setToast(true);
+      timersRef.current.push(window.setTimeout(() => setToast(false), 4000));
+    }
+  };
+
+  const openEnquiry = () => {
+    clearTimers();
+    formRef.current?.reset();
+    enquiryAttemptRef.current = null;
+    setMessage('');
+    sentRef.current = false;
+    setSent(false);
+    setClosing(false);
+    setToast(false);
+    setShowLauncher(false);
+    setOpen(true);
   };
 
   const onSubmit = async (event) => {
     event.preventDefault();
-    if (submitting || sent) return;
+    if (submitLockRef.current || submitting || sent) return;
+    submitLockRef.current = true;
     setSubmitting(true);
     setMessage('');
     const data = new FormData(event.currentTarget);
+    const details = [
+      String(data.get('name') ?? '').trim(),
+      String(data.get('email') ?? '').trim(),
+      String(data.get('company') ?? '').trim(),
+      String(data.get('phone') ?? '').trim(),
+    ];
     try {
       if (!TURNSTILE_SITE_KEY || !window.crypto?.randomUUID) throw new Error('The form is temporarily unavailable. Please try again later.');
+      enquiryAttemptRef.current = enquiryAttemptForDetails(
+        enquiryAttemptRef.current,
+        details,
+        () => window.crypto.randomUUID(),
+      );
+      const turnstileStarted = performance.now();
       const turnstile = await loadTurnstile();
       const turnstileToken = await new Promise((resolve, reject) => {
         widgetRef.current = turnstile.render(captchaRef.current, {
@@ -193,36 +251,54 @@ export default function BookDemoPopup() {
         });
         turnstile.execute(widgetRef.current);
       });
+      const turnstileTokenMs = Math.round(performance.now() - turnstileStarted);
       const result = await api.submitEnquiry({
         site: 'ledgerline',
         source: 'homepage_popup',
-        fullName: String(data.get('name') ?? '').trim(),
-        workEmail: String(data.get('email') ?? '').trim(),
-        company: String(data.get('company') ?? '').trim(),
-        phoneNumber: String(data.get('phone') ?? '').trim(),
-        idempotencyKey: (enquiryKeyRef.current ||= window.crypto.randomUUID()),
+        fullName: details[0],
+        workEmail: details[1],
+        company: details[2],
+        phoneNumber: details[3],
+        idempotencyKey: enquiryAttemptRef.current.key,
         turnstileToken,
+        clientTimings: { turnstileTokenMs },
       });
       if (result.httpStatus !== 200 || result.body?.status !== 'received') {
-        throw new Error(result.body?.status === 'rate_limited' ? 'Too many attempts. Please wait and try again.' : 'We could not send your enquiry. Please try again or email arup@highvolt.tech.');
+        if (result.body?.status === 'rate_limited') throw new Error('Too many attempts. Please wait a little and try again.');
+        if (result.body?.status === 'verification_failed' || result.body?.status === 'verification_unavailable') throw new Error('The security check could not be completed. Please try again.');
+        throw new Error('We could not send your enquiry. Please try again or email arup@highvolt.tech.');
       }
       setSent(true);
-      setMessage('Thanks for getting in touch. We will contact you shortly.');
+      sentRef.current = true;
+      setMessage('');
       rememberDismissed();
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      timersRef.current.push(window.setTimeout(() => {
+        setClosing(true);
+        timersRef.current.push(window.setTimeout(() => {
+          setOpen(false);
+          setShowLauncher(true);
+          setToast(true);
+          timersRef.current.push(window.setTimeout(() => setToast(false), 4000));
+        }, reduceMotion ? 0 : 320));
+      }, 2000));
     } catch (error) {
-      setMessage(error?.message || 'We could not send your enquiry. Please try again.');
+      const expected = /^(The form is temporarily unavailable|The security check|Security check|Too many attempts)/.test(error?.message || '');
+      setMessage(expected ? error.message : 'We could not send your enquiry. Please check your connection and try again, or email arup@highvolt.tech.');
     } finally {
       if (widgetRef.current !== null && window.turnstile) {
         window.turnstile.remove(widgetRef.current);
         widgetRef.current = null;
       }
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="demo-pop">
-      <button type="button" className="demo-pop__backdrop" aria-label="Close book a demo" onClick={dismiss} />
+    <>
+    {open && <div className={`demo-pop${closing ? ' demo-pop--closing' : ''}`}>
+      <button type="button" className="demo-pop__backdrop" aria-label="Close Get in Touch" onClick={dismiss} />
       <div
         ref={dialogRef}
         className="demo-pop__card"
@@ -270,7 +346,19 @@ export default function BookDemoPopup() {
             </div>
           </div>
 
-          <form className="demo-pop__panel" onSubmit={onSubmit}>
+          <form ref={formRef} className="demo-pop__panel" onSubmit={onSubmit} aria-busy={submitting}>
+            {sent ? (
+              <section className="demo-pop__success" role="status" aria-live="polite">
+                <span className="demo-pop__success-mark" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" focusable="false">
+                    <circle cx="24" cy="24" r="21" />
+                    <path d="m14 24 7 7 14-15" />
+                  </svg>
+                </span>
+                <h3>Thank you!</h3>
+                <p>Your enquiry has been received. Our team will be in touch shortly.</p>
+              </section>
+            ) : <>
             <h3 className="demo-pop__panel-title">
               Get in <span>Touch</span>
             </h3>
@@ -278,36 +366,41 @@ export default function BookDemoPopup() {
               <span className="demo-pop__field-icon">
                 <FieldIcon name="user" />
               </span>
-              <input name="name" type="text" required autoComplete="name" placeholder="Full Name *" aria-label="Full Name" />
+              <input name="name" type="text" required autoComplete="name" placeholder="Full Name *" aria-label="Full Name" disabled={submitting} />
             </label>
             <label className="demo-pop__field">
               <span className="demo-pop__field-icon">
                 <FieldIcon name="mail" />
               </span>
-              <input name="email" type="email" required autoComplete="email" placeholder="Work Email *" aria-label="Work Email" />
+              <input name="email" type="email" required autoComplete="email" placeholder="Work Email *" aria-label="Work Email" disabled={submitting} />
             </label>
             <label className="demo-pop__field">
               <span className="demo-pop__field-icon">
                 <FieldIcon name="company" />
               </span>
-              <input name="company" type="text" required autoComplete="organization" placeholder="Company *" aria-label="Company" />
+              <input name="company" type="text" required autoComplete="organization" placeholder="Company *" aria-label="Company" disabled={submitting} />
             </label>
             <label className="demo-pop__field">
               <span className="demo-pop__field-icon">
                 <FieldIcon name="phone" />
               </span>
-              <input name="phone" type="tel" autoComplete="tel" placeholder="Phone Number" aria-label="Phone Number" />
+              <input name="phone" type="tel" autoComplete="tel" placeholder="Phone Number" aria-label="Phone Number" disabled={submitting} />
             </label>
             <div ref={captchaRef} aria-hidden="true" />
-            <button className="demo-pop__cta" type="submit" disabled={submitting || sent}>
-              {submitting ? 'Sending…' : sent ? 'Enquiry sent' : 'Get in Touch'}
+            <button className="demo-pop__cta" type="submit" disabled={submitting} aria-busy={submitting}>
+              {submitting && <span className="demo-pop__spinner" aria-hidden="true" />}
+              {submitting ? 'Submitting...' : 'Get in Touch'}
               {!submitting && <span aria-hidden="true">→</span>}
             </button>
-            {message && <p className="demo-pop__note" role="status">{message}</p>}
+            {message && <p className="demo-pop__error" role="alert">{message}</p>}
             <p className="demo-pop__note">30 minutes · Personalised ROI assessment · No obligation</p>
+            </>}
           </form>
         </div>
       </div>
-    </div>
+    </div>}
+    {showLauncher && !onBookDemoPage && <button ref={launcherRef} className="demo-pop__launcher" type="button" onClick={openEnquiry}>Get in Touch</button>}
+    {toast && <div className="demo-pop__toast" role="status" aria-live="polite">Your enquiry has been sent.</div>}
+    </>
   );
 }

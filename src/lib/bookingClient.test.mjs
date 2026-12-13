@@ -10,6 +10,7 @@ import {
   calendarMonthFromDays,
   countryNameForApi,
   countryOptions,
+  enquiryAttemptForDetails,
   interpretAvailability,
   interpretBooking,
   isBookingConfigured,
@@ -19,6 +20,16 @@ import {
 
 test('Ledgerline booking site id is ledgerline only', () => {
   assert.equal(BOOKING_V2_SITE, 'ledgerline')
+})
+
+test('enquiry retries reuse the key for identical details and rotate it when details change', () => {
+  const details = ['Ada Lovelace', 'ada@example.test', 'Example Co', '']
+  const first = enquiryAttemptForDetails(null, details, () => 'first-key')
+  const retry = enquiryAttemptForDetails(first, details, () => 'unused-key')
+  const edited = enquiryAttemptForDetails(retry, [...details.slice(0, 3), '555-0100'], () => 'second-key')
+  assert.equal(retry.key, 'first-key')
+  assert.equal(edited.key, 'second-key')
+  assert.notEqual(edited.fingerprint, retry.fingerprint)
 })
 
 test('country catalog is searchable ISO list including Kosovo', () => {
@@ -148,5 +159,20 @@ test('primary demo CTAs target /book-demo with ledgerline site wiring and calend
   const popup = await readFile(new URL('../components/layout/BookDemoPopup.jsx', import.meta.url), 'utf8')
   assert.match(popup, /source: 'homepage_popup'/)
   assert.match(popup, /api\.submitEnquiry\(/)
-  assert.match(popup, /idempotencyKey: \(enquiryKeyRef\.current \|\|=/)
+  assert.match(popup, /idempotencyKey: enquiryAttemptRef\.current\.key/)
+  assert.match(popup, /clientTimings: \{ turnstileTokenMs \}/)
+  assert.match(popup, /Submitting\.\.\./)
+  assert.match(popup, /Thank you!/)
+  assert.match(popup, /Your enquiry has been received\. Our team will be in touch shortly\./)
+  assert.match(popup, /setTimeout\(\(\) => \{/)
+  assert.match(popup, /}, 2000\)/)
+  assert.match(popup, /setTimeout\(\(\) => setToast\(false\), 4000\)/)
+  assert.match(popup, /submitLockRef\.current/)
+  assert.match(popup, /prefers-reduced-motion: reduce/)
+  assert.match(popup, /className="demo-pop__launcher"/)
+  assert.match(popup, /demo-pop__error" role="alert"/)
+  const css = await readFile(new URL('../qll.css', import.meta.url), 'utf8')
+  assert.match(css, /@media \(max-width:860px\)[\s\S]*?\.demo-pop__body\{grid-template-columns:1fr/)
+  assert.match(css, /demo-pop--closing \.demo-pop__card\{opacity:0;transform:scale\(\.96\)\}/)
+  assert.match(css, /\.demo-pop__success-mark path\{[\s\S]*?demo-pop-check/)
 })
