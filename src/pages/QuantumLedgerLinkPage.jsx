@@ -22,62 +22,71 @@ import '../qll.css';
 
 const pricingPlans = [
   {
-    name: 'Get Started',
+    name: 'Small Business',
     badge: '14 days free trial',
-    price: 'US$150',
+    trial: true,
+    price: 'US$100',
     priceSuffix: '/ month',
-    note: 'after your free trial',
-    featured: true,
-    cta: 'Start free',
+    cta: 'Sign Up Here',
     href: externalLinks.getStarted,
     external: true,
     features: [
-      '1,500 credits included',
-      'Credits accumulate and expire after 12 months',
-      'Process up to 300 records',
-      'Up to 5 users included',
-      'Additional users — US$10 per user / month',
-      'Onboarding within 10 mins',
-      'Above 300 records — US$0.25 per page',
-      'Integrates with communication channels and ERP systems',
+      '10 page documents included',
+      '2 hr onboarding & setup call',
+      'Additional page: US$0.30',
+      'Secured by Microsoft',
+      'Data residency in your country',
     ],
   },
   {
-    name: 'Enterprise',
-    badge: 'Custom plan',
-    price: 'Talk to us',
-    note: 'POC on us. Implementation on you.',
-    featured: false,
-    cta: 'Contact sales',
-    href: 'mailto:sales@highvolt.tech',
-    external: false,
+    name: 'Medium Business',
+    badge: '14 days free trial',
+    trial: true,
+    popular: true,
+    featured: true,
+    price: 'US$150',
+    priceSuffix: '/ month',
+    cta: 'Sign Up Here',
+    href: externalLinks.getStarted,
+    external: true,
     features: [
-      'Tailored setup for larger teams',
-      'Advanced workflow and approval needs',
-      'Custom onboarding and implementation',
-      'Integration support across systems',
-      'Dedicated commercial discussion',
-      'Contact: sales@highvolt.tech',
+      '25 page documents included',
+      '6 hr onboarding & setup call',
+      'Additional page: US$0.25',
+      'Secured by Microsoft',
+      'Data residency in your country',
+    ],
+  },
+  {
+    name: 'Enterprise Customer',
+    badge: 'Custom pricing',
+    price: 'Contact Sales',
+    cta: 'Contact Sales',
+    href: 'mailto:sales@highvolt.tech',
+    email: 'sales@highvolt.tech',
+    features: [
+      'Tailored onboarding & implementation',
+      'Volume-based pricing',
+      'Dedicated support',
+      'Secured by Microsoft',
+      'Data residency in your country',
     ],
   },
 ];
 
 function PricingCard({ plan }) {
   return (
-    <article className={`qll-price-card ${plan.featured ? 'qll-price-card--featured' : ''}`}>
+    <article className={`qll-price-card${plan.featured ? ' qll-price-card--featured' : ''}${plan.popular ? ' qll-price-card--popular' : ''}`}>
+      {plan.popular ? <p className="qll-price-popular">Most Popular</p> : null}
       <div className="qll-price-top">
         <h3>{plan.name}</h3>
-        <div className="qll-price-badge-wrap">
-          <span className={`qll-price-badge${plan.featured ? ' qll-price-badge--trial' : ''}`}>{plan.badge}</span>
-          {plan.featured ? <p className="qll-price-nocard">No credit card required.</p> : null}
-        </div>
+        <span className={`qll-price-badge${plan.trial ? ' qll-price-badge--trial' : ' qll-price-badge--custom'}`}>{plan.badge}</span>
       </div>
 
       <div className="qll-price-amount">
-        <span className="qll-price-figure">{plan.price}</span>
-        {plan.priceSuffix && <span className="qll-price-suffix">{plan.priceSuffix}</span>}
+        <span className={`qll-price-figure${plan.priceSuffix ? '' : ' qll-price-figure--words'}`}>{plan.price}</span>
+        {plan.priceSuffix ? <span className="qll-price-suffix">{plan.priceSuffix}</span> : null}
       </div>
-      <p className="qll-price-note">{plan.note}</p>
 
       <div className="qll-price-rule" />
 
@@ -87,14 +96,7 @@ function PricingCard({ plan }) {
             <span className="qll-price-check" aria-hidden="true">
               <Check className="h-3 w-3" strokeWidth={3} />
             </span>
-            {feature.startsWith('Contact:') ? (
-              <span>
-                Contact:{' '}
-                <a href="mailto:sales@highvolt.tech">sales@highvolt.tech</a>
-              </span>
-            ) : (
-              <span>{feature}</span>
-            )}
+            <span>{feature}</span>
           </li>
         ))}
       </ul>
@@ -105,8 +107,12 @@ function PricingCard({ plan }) {
         {...(plan.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         {plan.cta}
-        <span aria-hidden="true">→</span>
       </a>
+      {plan.email ? (
+        <a className="qll-price-signin" href={`mailto:${plan.email}`}>
+          {plan.email}
+        </a>
+      ) : null}
     </article>
   );
 }
@@ -583,9 +589,9 @@ export default function QuantumLedgerLinkPage() {
           </div>
         </section>
 
-        <section className="s dark industry-strip" id="industries" aria-label="Customers">
+        <section className="s dark industry-strip" id="industries" aria-label="Industries">
           <div className="wrap">
-            <h3 className="blabel industry-heading r">Customers</h3>
+            <h3 className="blabel industry-heading r">Industries</h3>
             <div className="industry-grid r">
               {industryCards.map((card) => (
                 <GradientCard key={card.href} {...card} />
@@ -899,8 +905,8 @@ export default function QuantumLedgerLinkPage() {
         <section className="s paper qll-pricing" id="pricing">
           <div className="wrap">
             <div className="qll-pricing-head r">
-              <h2>Simple pricing for every stage</h2>
-              <p>Start free, then scale with confidence.</p>
+              <h2>Simple, Transparent Pricing</h2>
+              <p>Choose the plan that fits your business.</p>
             </div>
 
             <div className="qll-pricing-grid r">

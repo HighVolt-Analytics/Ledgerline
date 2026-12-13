@@ -1297,6 +1297,48 @@ a.how-tab:hover{
   height:100%;
   display:block;
 }
+@media (max-width:720px){
+  .qll-site .integrations-layout{
+    gap:32px;
+    justify-items:center;
+  }
+  .qll-site .integrations-layout .eyebrow,
+  .qll-site .integrations-layout .h2,
+  .qll-site .integrations-layout .lead{
+    text-align:center;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .qll-site .integrations-layout .eyebrow::before{
+    left:50%;
+    transform:translateX(-50%);
+  }
+  .qll-site .integration-cloud-column,
+  .qll-site .integration-cloud-wrap,
+  .qll-site .integration-cloud,
+  .qll-site .integration-cloud-row{
+    width:100%;
+    max-width:100%;
+  }
+  .qll-site .integration-cloud{
+    --int-gap:.5rem;
+    gap:var(--int-gap);
+  }
+  .qll-site .integration-cloud-row{
+    gap:var(--int-gap);
+  }
+  .qll-site .integration-tile{
+    width:calc((100% - 5 * var(--int-gap)) / 6);
+    height:auto;
+    aspect-ratio:1;
+    max-width:4.15rem;
+    border-radius:14px;
+  }
+  .qll-site .integration-tile-logo-wrap{
+    width:min(1.7rem, 50%);
+    height:min(1.7rem, 50%);
+  }
+}
 .qll-site #integrations > .wrap > .eyebrow,
 .qll-site #integrations > .wrap > .h2,
 .qll-site #integrations > .wrap > .lead{
@@ -2768,11 +2810,11 @@ a.how-tab:hover{
 .qll-pricing-grid{
   position:relative;
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:16px;
-  margin:clamp(28px,3.5vw,40px) auto 0;
-  max-width:720px;
-  align-items:stretch;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:40px;
+  margin:clamp(36px,4vw,48px) auto 0;
+  max-width:1080px;
+  align-items:center;
 }
 .qll-price-card{
   display:flex;
@@ -2834,6 +2876,35 @@ a.how-tab:hover{
   mask-image:linear-gradient(to top, #000 0%, #000 12%, transparent 90%);
 }
 .qll-price-card--featured > *{position:relative;z-index:2}
+.qll-price-card--popular{
+  z-index:2;
+  margin-top:0;
+  padding:26px 20px 20px;
+  border:1.5px solid #3ee0b0;
+  transform:scale(1.07);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.1),
+    0 22px 48px rgba(0,0,0,.4),
+    0 0 0 1px rgba(62,224,176,.18);
+}
+.qll-price-card--popular .qll-price-figure{font-size:clamp(32px,3.2vw,40px)}
+.qll-price-popular{
+  position:absolute;
+  top:0;
+  left:50%;
+  z-index:3;
+  transform:translate(-50%,-50%);
+  margin:0;
+  border-radius:999px;
+  padding:5px 12px;
+  background:#22c55e;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+  white-space:nowrap;
+  box-shadow:0 6px 16px rgba(34,197,94,.35);
+}
 .qll-price-top{
   display:flex;
   align-items:flex-start;
@@ -2887,6 +2958,15 @@ a.how-tab:hover{
   background:linear-gradient(90deg, #FF4D8D 0%, #FF7A3D 48%, #8B4DFF 100%);
   box-shadow:0 4px 10px rgba(255,90,80,.3);
 }
+.qll-price-badge--custom{
+  border:0;
+  padding:4px 9px;
+  font-size:11.5px;
+  font-weight:650;
+  line-height:1.15;
+  color:#86efac;
+  background:rgba(34,197,94,.16);
+}
 .qll-price-amount{
   display:flex;
   align-items:baseline;
@@ -2899,6 +2979,10 @@ a.how-tab:hover{
   letter-spacing:-.04em;
   line-height:1;
   color:#fff;
+}
+.qll-price-figure--words{
+  font-size:clamp(24px,2.4vw,30px);
+  letter-spacing:-.03em;
 }
 .qll-price-suffix{
   font-size:15px;
@@ -2978,6 +3062,29 @@ a.how-tab:hover{
   background:#5af3d8;
   border-color:transparent;
 }
+.qll-price-mail{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:14px;
+  border-radius:999px;
+  padding:6px 12px;
+  background:rgba(47,212,181,.16);
+  color:#2FD4B5;
+  font-size:13px;
+  font-weight:650;
+  text-decoration:none;
+}
+.qll-price-mail:hover{background:rgba(47,212,181,.26)}
+.qll-price-signin{
+  display:block;
+  margin-top:10px;
+  text-align:center;
+  color:rgba(203,213,225,.72);
+  font-size:13px;
+  text-decoration:none;
+}
+.qll-price-signin:hover{color:#fff}
 .how-tab-video{margin:18px auto 0;max-width:960px}
 .how-tab-video[hidden]{display:none}
 .how-tab-video .play{display:none}
@@ -3462,6 +3569,7 @@ select.book-input{
   .statline{white-space:normal}
   .phones{grid-template-columns:1fr;max-width:320px;margin-left:auto;margin-right:auto}
   .qll-pricing-grid{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}
+  .qll-price-card--popular{transform:none}
   .presence-offices{position:relative;grid-template-columns:1fr;gap:28px;padding-top:20px;background:none}
   .mobile-highlights{
     grid-template-columns:1fr;
