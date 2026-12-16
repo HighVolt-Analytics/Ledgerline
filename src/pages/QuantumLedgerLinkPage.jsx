@@ -525,11 +525,12 @@ export default function QuantumLedgerLinkPage() {
                 Bookkeeping in 3 Clicks.
               </h1>
               <div className="hero-lines">
-                <p className="hero-support r">
-                  Supporting the people behind the numbers.
-                </p>
-                <p className="lead r">
-                  One intelligent system that runs finance work from capture to payment to audit.
+                <p className="hero-solution r">
+                  <span className="solution-cta-wrap">
+                    <a className="solution-cta" href="/opportunity-calculator/index.html">
+                      <span>Find your solution for the people behind the numbers.</span>
+                    </a>
+                  </span>
                 </p>
               </div>
               <div className="actions r in">

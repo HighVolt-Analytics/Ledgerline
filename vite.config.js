@@ -92,6 +92,9 @@ function servePartnership(req, res, next) {
   const q = raw.indexOf('?');
   const path = q === -1 ? raw : raw.slice(0, q);
   const search = q === -1 ? '' : raw.slice(q);
+  if (path === '/opportunity-calculator' || path === '/opportunity-calculator/') {
+    req.url = `/opportunity-calculator/index.html${search}`;
+  }
   if (path === '/partners' || path === '/partners/' || path === '/partners/index.html') {
     res.statusCode = 302;
     res.setHeader('Location', '/partnership');
