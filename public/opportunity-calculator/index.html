@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+<script>document.documentElement.classList.add("js")</script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your opportunities — Quantum LedgerLine</title>
+<meta name="description" content="Estimate the time, cost and capacity LedgerLine could return to your finance team.">
+<link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/Inter-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{
+  --bg:#070e13; --surface:#0b161c; --surface-2:#0f1d24; --line:#1b2a31; --line-2:#24363e;
+  --text:#eaf2f4; --muted:#a7b6bc; --faint:#6f8088;
+  --accent:#2fd4b5; --accent-ink:#04161c; --accent-soft:rgba(47,212,181,.12);
+  --amber:#f2b84b; --radius:18px; --radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(7,14,19,.78);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-decoration:none;letter-spacing:-.01em}
+.brand img{height:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .2s ease,border-color .2s ease}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:#4fe0c5}
+.btn-ghost{background:transparent;border-color:var(--line-2);color:var(--text)}
+.btn-ghost:hover{border-color:#3a525b;background:var(--surface)}
+.btn-lg{height:48px;padding:0 22px;font-size:15px;border-radius:14px}
+
+/* hero */
+.hero{padding:88px 0 44px;text-align:center}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.03;letter-spacing:-.035em;font-weight:700;margin:14px auto 0;max-width:15ch}
+.hero p{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:40em;margin:18px auto 0;line-height:1.5}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start;padding-bottom:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.inputs{padding:28px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
+.card-h h2{font-size:19px;font-weight:600;letter-spacing:-.015em}
+.card-h span{font-size:13px;color:var(--faint)}
+.field{padding:18px 0;border-top:1px solid var(--line)}
+.field:first-of-type{border-top:0;padding-top:0}
+.field-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.field label,.field .lbl{font-size:14px;font-weight:500;color:var(--text)}
+.field small{display:block;font-size:12.5px;color:var(--faint);margin-top:2px;font-weight:400}
+.numbox{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:0 10px;height:38px;min-width:132px}
+.numbox:focus-within{border-color:var(--accent)}
+.numbox span{font-size:13px;color:var(--faint);white-space:nowrap}
+.numbox input{width:100%;background:transparent;border:0;outline:0;text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line-2) var(--p,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:9px;height:36px;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .2s,color .2s;white-space:nowrap;padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.seg button:hover{color:var(--text)}
+.seg.scen button{height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.seg.scen button b{font-size:15px;font-weight:600}
+.seg.scen button em{font-style:normal;font-size:11.5px;color:var(--faint);margin-top:2px}
+.seg.scen button[aria-pressed=true] b{color:var(--accent)}
+.derived{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.derived div{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px}
+.derived span{display:block;font-size:12.5px;color:var(--faint)}
+.derived b{display:block;font-size:20px;font-weight:600;margin-top:2px;letter-spacing:-.01em}
+.derived b small{font-size:13px;font-weight:400;color:var(--faint)}
+
+/* result */
+.result{position:sticky;top:80px;padding:32px;overflow:hidden;background:radial-gradient(120% 80% at 100% 0%,rgba(47,212,181,.16),transparent 55%),linear-gradient(180deg,#0c1c22,#0a151a);border-color:#1f3a3c}
+.result .eyebrow{font-size:11.5px}
+.big{font-size:clamp(44px,6vw,72px);line-height:1;font-weight:700;letter-spacing:-.04em;margin-top:14px}
+.big-sub{color:var(--muted);font-size:15px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border-top:1px solid var(--line-2)}
+.kpi{padding:18px 14px 0 0}
+.kpi+.kpi{padding-left:16px;border-left:1px solid var(--line-2)}
+.kpi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em}
+.kpi span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.compare{margin-top:28px}
+.compare h3{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:12px}
+.bar-row{display:grid;grid-template-columns:118px 1fr auto;gap:12px;align-items:center;margin-top:10px;font-size:13.5px}
+.bar-row .lbl{color:var(--muted)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar .cur{background:#4b5f68}
+.bar .new{background:var(--accent)}
+.bar-row b{font-weight:600;min-width:84px;text-align:right}
+.reduction{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.reduction b{color:var(--accent);font-weight:600}
+.note{margin-top:22px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;display:none}
+.note.warn{display:block;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.3);color:#f5d28f}
+.result-cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+
+/* sections */
+section.block{padding:72px 0 0;scroll-margin-top:70px}
+.close{scroll-margin-top:80px}
+.sec-head{max-width:700px;margin-bottom:28px}
+.sec-head .eyebrow{display:block;margin-bottom:10px}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:700}
+.sec-head p{color:var(--muted);font-size:17px;margin-top:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stat{padding:22px}
+.stat span{display:block;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:30px;font-weight:600;letter-spacing:-.025em;margin-top:6px}
+.stat em{display:block;font-style:normal;font-size:12.5px;color:var(--faint);margin-top:4px}
+.stat.hl{border-color:#22504a;background:linear-gradient(180deg,rgba(47,212,181,.08),transparent)}
+.stat.hl b{color:var(--accent)}
+
+.people{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2fr);gap:14px}
+.people-hero{padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.people-hero .v b{display:block;font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1}
+.people-hero .v span{display:block;color:var(--muted);font-size:14px;margin-top:8px}
+.people-hero .v + .v{padding-top:22px;border-top:1px solid var(--line)}
+.tile{padding:20px 22px}
+.tile .ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;margin-bottom:14px}
+.tile .ic svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.tile p{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+.quote{margin-top:14px;padding:22px 26px;border-radius:var(--radius);border:1px dashed var(--line-2);color:var(--muted);font-size:16px}
+.quote b{color:var(--text);font-weight:600}
+
+.fx{overflow:hidden}
+.fx-row{display:grid;grid-template-columns:1.1fr 1fr 24px 1.2fr;gap:16px;align-items:center;padding:18px 24px;border-top:1px solid var(--line)}
+.fx-row:first-child{border-top:0}
+.fx-row.head{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600;padding-top:16px;padding-bottom:12px;background:var(--surface-2)}
+.fx-row h3{font-size:15px;font-weight:600}
+.fx-row .from{color:var(--faint);font-size:14px}
+.fx-row .to{font-size:14.5px;font-weight:500}
+.fx-row .arr{color:var(--accent);font-size:16px;text-align:center}
+
+.wait-tabs{margin-bottom:16px;max-width:460px}
+.wait{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.wait-main{padding:30px}
+.wait-main span{color:var(--muted);font-size:14px}
+.wait-main b{display:block;font-size:clamp(40px,5vw,56px);font-weight:700;letter-spacing:-.035em;margin-top:8px;line-height:1.05}
+.wait-main p{margin-top:14px;color:var(--muted);font-size:15px}
+.wait-list{padding:8px 0}
+.wait-item{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid var(--line);font-size:14px}
+.wait-item:first-child{border-top:0}
+.wait-item span{color:var(--muted)}
+.wait-item b{font-weight:500;text-align:right}
+.timeline{margin-top:14px;padding:22px 24px}
+.timeline .track{position:relative;height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.timeline .track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(47,212,181,.4),var(--accent));border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.timeline .ticks{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--faint)}
+
+.path{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{padding:24px}
+.step .n{font-size:12.5px;font-weight:600;color:var(--accent);letter-spacing:.06em}
+.step h3{font-size:20px;font-weight:600;margin-top:10px;letter-spacing:-.015em}
+.step p{color:var(--muted);font-size:14.5px;margin-top:6px}
+
+.close{margin:72px 0 0;padding:48px;border-radius:24px;background:radial-gradient(90% 120% at 0% 0%,rgba(47,212,181,.18),transparent 60%),#0b171d;border:1px solid #1f3a3c;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+.close h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.03em;font-weight:700}
+.close h2 span{color:var(--accent)}
+.close p{color:var(--muted);margin-top:14px;font-size:16px}
+.close ul{list-style:none;margin-top:20px;display:grid;gap:10px}
+.close li{display:flex;gap:10px;font-size:14.5px;color:var(--text)}
+.close li:before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232fd4b5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/11px no-repeat}
+form.lead{display:grid;gap:12px}
+.in{display:block}
+.in span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.in input{width:100%;height:46px;border-radius:12px;background:var(--bg);border:1px solid var(--line-2);padding:0 14px;font-size:15px;outline:0}
+.in input:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fine{font-size:12.5px;color:var(--faint);margin-top:4px}
+.err{font-size:13px;color:#f5a39a;min-height:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#13252c;border:1px solid var(--line-2);color:var(--text);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.assump{margin:40px 0 0;padding:22px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--faint)}
+.assump details summary{cursor:pointer;color:var(--muted);font-weight:500;list-style:none}
+.assump details summary::-webkit-details-marker{display:none}
+.assump details summary:after{content:" +";color:var(--accent)}
+.assump details[open] summary:after{content:" –"}
+.assump table{border-collapse:collapse;margin-top:12px;width:100%;max-width:680px}
+.assump td,.assump th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);font-weight:400}
+.assump th{color:var(--muted);font-weight:500}
+footer{padding:28px 0 48px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in-view{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*{transition:none!important}}
+
+@media (max-width:980px){
+  .calc{grid-template-columns:1fr}
+  .result{position:relative;top:0}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .people{grid-template-columns:1fr}
+  .wait{grid-template-columns:1fr}
+  .close{grid-template-columns:1fr;padding:32px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .hero{padding:56px 0 32px}
+  .inputs,.result{padding:22px}
+  .grid-3,.path{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .stat{padding:16px}
+  .stat b{font-size:24px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){grid-column:1/-1;border-left:0;padding-left:0;border-top:1px solid var(--line-2);margin-top:16px}
+  .bar-row{grid-template-columns:96px 1fr;}
+  .bar-row b{grid-column:2;text-align:left;margin-top:-4px}
+  .fx-row{grid-template-columns:1fr;gap:4px;padding:16px 18px}
+  .fx-row.head{display:none}
+  .fx-row .arr{display:none}
+  .fx-row .from:before{content:"Today: ";color:var(--faint)}
+  .fx-row .to:before{content:"With LedgerLine: ";color:var(--accent);font-weight:500}
+  .row2{grid-template-columns:1fr}
+  .close{padding:24px}
+  .card-h span{display:none}
+  .derived b{font-size:17px}
+  .derived b small{display:block}
+  .seg button{font-size:12.5px}
+  .field-top{flex-wrap:wrap}
+  .numbox{min-width:120px}
+  header .btn{height:36px;padding:0 14px;font-size:13px}
+}
+@media print{
+  header,.result-cta,form.lead,.wait-tabs,.toast{display:none!important}
+  body{background:#fff;color:#111}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://www.quantumledgerline.com/" target="_top"><img src="logo.png" alt="">Quantum LedgerLine</a>
+    <a class="btn btn-primary" href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero reveal">
+      <div class="eyebrow">Opportunity calculator</div>
+      <h1>Find your opportunities.</h1>
+      <p>Enter four numbers about your accounts payable process. See the cost, time and capacity LedgerLine could return to your finance team, then prove it in a 14-day proof of concept.</p>
+    </div>
+
+    <!-- CALCULATOR -->
+    <div class="calc" id="calculator">
+      <div class="card inputs reveal" aria-labelledby="in-h">
+        <div class="card-h"><h2 id="in-h">Your business today</h2><span>Takes under a minute</span></div>
+
+        <div class="field">
+          <div class="field-top"><span class="lbl" id="country-l">Country</span></div>
+          <div class="seg" role="group" aria-labelledby="country-l" id="country"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="inv-n">Monthly invoice volume<small>Supplier invoices processed each month</small></label>
+            <div class="numbox"><input id="inv-n" inputmode="numeric" aria-label="Monthly invoice volume"><span>invoices</span></div>
+          </div>
+          <input type="range" id="inv-r" min="0" max="1000" step="1" aria-label="Monthly invoice volume slider">
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="min-n">Minutes per invoice<small>Receive, key, check, approve, post and file</small></label>
+            <div class="numbox"><input id="min-n" inputmode="decimal" aria-label="Minutes per invoice"><span>min</span></div>
+          </div>
+          <input type="range" id="min-r" min="1" max="60" step="1" aria-label="Minutes per invoice slider">
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="cost-n">Monthly employee cost<small>Per person, including salary and employer contributions</small></label>
+            <div class="numbox"><span id="cur-sym">A$</span><input id="cost-n" inputmode="numeric" aria-label="Monthly employee cost"></div>
+          </div>
+          <input type="range" id="cost-r" min="0" max="100" step="1" aria-label="Monthly employee cost slider">
+        </div>
+
+        <div class="field">
+          <div class="field-top"><span class="lbl" id="scen-l">Estimated processing time reduction<small>Validated during your proof of concept</small></span></div>
+          <div class="seg scen" role="group" aria-labelledby="scen-l" id="scenario">
+            <button type="button" data-v="40" aria-pressed="false"><b>40%</b><em>Conservative</em></button>
+            <button type="button" data-v="60" aria-pressed="true"><b>60%</b><em>Expected</em></button>
+            <button type="button" data-v="80" aria-pressed="false"><b>80%</b><em>Ambitious</em></button>
+          </div>
+        </div>
+
+        <div class="derived">
+          <div><span>Current processing hours</span><b class="num" id="d-hours">–</b></div>
+          <div><span>Current processing cost</span><b class="num" id="d-cost">–</b></div>
+        </div>
+      </div>
+
+      <aside class="card result reveal" aria-live="polite" aria-labelledby="res-h">
+        <div class="eyebrow" id="res-h">Your annual business opportunity</div>
+        <div class="big num" id="r-annual">–</div>
+        <div class="big-sub">Estimated net productivity value each year, after the LedgerLine subscription.</div>
+
+        <div class="kpis">
+          <div class="kpi"><b class="num" id="r-roi">–</b><span>Potential return on subscription</span></div>
+          <div class="kpi"><b class="num" id="r-days">–</b><span>Working days returned each year</span></div>
+          <div class="kpi"><b class="num" id="r-monthly">–</b><span>Net value each month</span></div>
+        </div>
+
+        <div class="compare">
+          <h3>Monthly processing cost</h3>
+          <div class="bar-row"><span class="lbl">Current process</span><div class="bar"><i class="cur" id="b-cur"></i></div><b class="num" id="b-cur-v">–</b></div>
+          <div class="bar-row"><span class="lbl">With LedgerLine</span><div class="bar"><i class="new" id="b-new"></i></div><b class="num" id="b-new-v">–</b></div>
+          <div class="reduction" id="r-red"></div>
+        </div>
+
+        <div class="note" id="r-note"></div>
+
+        <div class="result-cta">
+          <a class="btn btn-primary btn-lg" href="#prove">Prove it in 14 days</a>
+          <a class="btn btn-ghost btn-lg" href="#value">See the breakdown</a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 1 FINANCIAL VALUE -->
+    <section class="block" id="value">
+      <div class="sec-head reveal">
+        <span class="eyebrow">01 · Financial value</span>
+        <h2>Lower processing cost, measured in your numbers.</h2>
+        <p>The annual view of what your current process costs and what it could cost with LedgerLine.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card stat reveal"><span>Current annual cost</span><b class="num" id="f-cur">–</b><em>Time spent on invoice processing</em></div>
+        <div class="card stat reveal"><span>Projected annual cost</span><b class="num" id="f-new">–</b><em>Remaining effort plus subscription</em></div>
+        <div class="card stat reveal"><span>Annual gross value</span><b class="num" id="f-gross">–</b><em>Value of time returned</em></div>
+        <div class="card stat hl reveal"><span>Annual net value</span><b class="num" id="f-net">–</b><em id="f-inv">After subscription</em></div>
+      </div>
+    </section>
+
+    <!-- 2 EMPLOYEE WELL-BEING -->
+    <section class="block" id="people">
+      <div class="sec-head reveal">
+        <span class="eyebrow">02 · Employee well-being &amp; empowerment</span>
+        <h2>Remove the repetitive work, not the people.</h2>
+        <p>Time returned to your team for review, analysis and growth, without adding headcount.</p>
+      </div>
+      <div class="people">
+        <div class="card people-hero reveal">
+          <div class="v"><b class="num" id="p-hours">–</b><span>Hours returned to employees each year</span></div>
+          <div class="v"><b class="num" id="p-days">–</b><span>Working days for higher-value work</span></div>
+        </div>
+        <div class="grid-3">
+          <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Employee well-being</h3><p>Less repetitive workload, fatigue and operational stress.</p></div>
+          <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></div><h3>Employee morale</h3><p>More meaningful and rewarding work.</p></div>
+          <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Work-life balance</h3><p>Less overtime pressure, especially at month-end.</p></div>
+          <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V9l8-5 8 5v10M9 19v-6h6v6"/></svg></div><h3>Professional development</h3><p>Capacity for learning, analysis and career growth.</p></div>
+          <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18l5-5 4 4 7-8M15 9h5v5"/></svg></div><h3>Employee empowerment</h3><p>Finance professionals contribute to strategic decisions.</p></div>
+          <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19a6 6 0 0 1 12 0M14 19a4.5 4.5 0 0 1 7 0"/></svg></div><h3>Sustainable workforce</h3><p>Grow the business without growing the workload.</p></div>
+        </div>
+      </div>
+      <div class="quote reveal">AI should remove the burden of repetitive work, <b>not the value of the employee.</b></div>
+    </section>
+
+    <!-- 3 FINANCE EXCELLENCE -->
+    <section class="block" id="excellence">
+      <div class="sec-head reveal">
+        <span class="eyebrow">03 · Finance excellence</span>
+        <h2>From transactional finance to proactive financial management.</h2>
+      </div>
+      <div class="card fx reveal">
+        <div class="fx-row head"><span>Area</span><span>Today</span><span></span><span>With LedgerLine</span></div>
+        <div class="fx-row"><h3>Payment excellence</h3><span class="from">Manual payment cycles</span><span class="arr">→</span><span class="to">Faster, controlled payments</span></div>
+        <div class="fx-row"><h3>Treasury excellence</h3><span class="from">Limited cash visibility</span><span class="arr">→</span><span class="to">Proactive cash flow projections</span></div>
+        <div class="fx-row"><h3>Accounting excellence</h3><span class="from">Month-end backlog</span><span class="arr">→</span><span class="to">Continuous accounting and faster closing</span></div>
+        <div class="fx-row"><h3>Reporting excellence</h3><span class="from">Retrospective reporting</span><span class="arr">→</span><span class="to">Up-to-date financial visibility</span></div>
+        <div class="fx-row"><h3>Control excellence</h3><span class="from">Manual verification</span><span class="arr">→</span><span class="to">Automated checks, approvals and audit trails</span></div>
+        <div class="fx-row"><h3>Audit excellence</h3><span class="from">Manual document collection</span><span class="arr">→</span><span class="to">Audit-ready financial records</span></div>
+      </div>
+    </section>
+
+    <!-- 4 COST OF WAITING -->
+    <section class="block" id="waiting">
+      <div class="sec-head reveal">
+        <span class="eyebrow">04 · The cost of waiting</span>
+        <h2>Every month of delay has a price.</h2>
+        <p>Estimated net productivity value forgone by delaying implementation.</p>
+      </div>
+      <div class="seg wait-tabs reveal" role="group" aria-label="Delay period" id="delay">
+        <button type="button" data-m="1" aria-pressed="false">1 month</button>
+        <button type="button" data-m="3" aria-pressed="false">3 months</button>
+        <button type="button" data-m="6" aria-pressed="true">6 months</button>
+        <button type="button" data-m="12" aria-pressed="false">12 months</button>
+      </div>
+      <div class="wait">
+        <div class="card wait-main reveal">
+          <span id="w-label">If you wait 6 months</span>
+          <b class="num" id="w-value">–</b>
+          <p id="w-hours">–</p>
+        </div>
+        <div class="card wait-list reveal">
+          <div class="wait-item"><span>Financial</span><b>Savings forgone</b></div>
+          <div class="wait-item"><span>Human</span><b>Hours on repetitive work</b></div>
+          <div class="wait-item"><span>Operational</span><b>Payment and close delays continue</b></div>
+          <div class="wait-item"><span>Strategic</span><b>Slower insight and decisions</b></div>
+          <div class="wait-item"><span>Risk</span><b>Control gaps remain</b></div>
+        </div>
+      </div>
+      <div class="card timeline reveal">
+        <div class="track"><i id="w-track" style="width:50%"></i></div>
+        <div class="ticks num" id="w-ticks"><span>1 mo</span><span>3 mo</span><span>6 mo</span><span>12 mo</span></div>
+      </div>
+    </section>
+
+    <!-- 5 PATH -->
+    <section class="block" id="path">
+      <div class="sec-head reveal">
+        <span class="eyebrow">05 · Your path to finance excellence</span>
+        <h2>Don't take our word for it. Verify it.</h2>
+      </div>
+      <div class="path">
+        <div class="card step reveal"><div class="n">01</div><h3>Discover</h3><p>Agree your business priorities and success criteria.</p></div>
+        <div class="card step reveal"><div class="n">02</div><h3>Prove</h3><p>Run a complimentary 14-day proof of concept within an approved scope.</p></div>
+        <div class="card step reveal"><div class="n">03</div><h3>Transform</h3><p>Review the actual results and proceed if the business case is proven.</p></div>
+      </div>
+    </section>
+
+    <!-- CLOSE -->
+    <div class="close reveal" id="prove">
+      <div>
+        <h2>Experience the value<br><span>before committing.</span></h2>
+        <p>We'll validate these estimates within your own business over 14 days, at our expense. If the numbers make commercial sense, we move forward. If not, there's no obligation.</p>
+        <ul>
+          <li>Works alongside your existing accounting system</li>
+          <li>Built by Chartered Accountants and engineers</li>
+          <li>Implementation targeted within seven days</li>
+        </ul>
+      </div>
+      <div>
+        <form class="lead" id="lead" novalidate>
+          <div class="row2">
+            <label class="in"><span>Your name</span><input id="l-name" autocomplete="name" required></label>
+            <label class="in"><span>Company</span><input id="l-co" autocomplete="organization" required></label>
+          </div>
+          <label class="in"><span>Work email</span><input id="l-email" type="email" autocomplete="email" required></label>
+          <div class="err" id="l-err" role="alert"></div>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit">Request my proof of concept</button>
+            <button class="btn btn-ghost btn-lg" type="button" id="copy">Copy my results</button>
+          </div>
+          <p class="fine">Your assessment is sent to sales@highvolt.tech from your own email app. Prefer to talk? <a href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>.</p>
+        </form>
+      </div>
+    </div>
+
+    <div class="assump">
+      <details>
+        <summary>How we calculate this</summary>
+        <table>
+          <tr><th>Current processing hours</th><td>Invoices × minutes per invoice ÷ 60</td></tr>
+          <tr><th>Hourly cost</th><td>Monthly employee cost ÷ 160 working hours</td></tr>
+          <tr><th>Gross value</th><td>Current hours × time reduction × hourly cost</td></tr>
+          <tr><th>Net value</th><td>Gross value − LedgerLine subscription</td></tr>
+          <tr><th>Return on subscription</th><td>Net value ÷ subscription</td></tr>
+          <tr><th>Working days returned</th><td>Hours returned ÷ 8</td></tr>
+          <tr><th>Indicative subscription</th><td id="a-sub">–</td></tr>
+        </table>
+      </details>
+      <p style="margin-top:12px">Illustrative assessment. Assumes 160 working hours per month and eight hours per day. Subscription pricing and time reduction scenarios are indicative and require validation. Productivity value is not guaranteed cash savings. Implementation costs are excluded. Finance excellence and employee well-being benefits depend on integration, implementation scope and employee feedback.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© High Volt Analytics · Quantum LedgerLine</span>
+    <span><a href="mailto:sales@highvolt.tech">sales@highvolt.tech</a> · <a href="https://www.quantumledgerline.com/" target="_top">quantumledgerline.com</a></span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------------------------------------------------------------
+   MANAGEMENT-CONTROLLED SETTINGS
+   Set approved defaults and pricing here. Visitors cannot change
+   the subscription or working-hour assumptions.
+---------------------------------------------------------------- */
+const CONFIG = {
+  hoursPerMonth: 160,
+  hoursPerDay: 8,
+  countries: {
+    AU: { name: "Australia",      short: "Australia", currency: "AUD", symbol: "A$",  locale: "en-AU", employeeCost: 6400,  subscription: 500,   costMax: 20000 },
+    US: { name: "United States",  short: "USA",       currency: "USD", symbol: "US$", locale: "en-US", employeeCost: 6000,  subscription: 400,   costMax: 20000 },
+    SG: { name: "Singapore",      short: "Singapore", currency: "SGD", symbol: "S$",  locale: "en-SG", employeeCost: 5500,  subscription: 500,   costMax: 20000 },
+    IN: { name: "India",          short: "India",     currency: "INR", symbol: "₹",   locale: "en-IN", employeeCost: 60000, subscription: 15000, costMax: 400000 }
+  },
+  defaults: { country: "AU", invoices: 1000, minutes: 10, reduction: 60, delay: 6 },
+  invoiceMax: 20000
+};
+
+const $ = id => document.getElementById(id);
+const state = { country: CONFIG.defaults.country, invoices: CONFIG.defaults.invoices, minutes: CONFIG.defaults.minutes,
+  cost: CONFIG.countries[CONFIG.defaults.country].employeeCost, reduction: CONFIG.defaults.reduction, delay: CONFIG.defaults.delay };
+
+/* formatting */
+const C = () => CONFIG.countries[state.country];
+function money(v, opts = {}) {
+  const c = C(); const sign = v < 0 ? "−" : "";
+  const abs = Math.abs(Math.round(v));
+  return sign + c.symbol + new Intl.NumberFormat(c.locale, { maximumFractionDigits: 0 }).format(abs);
+}
+const int = v => new Intl.NumberFormat(C().locale, { maximumFractionDigits: 0 }).format(Math.round(v)).replace("-", "−");
+const parseNum = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; };
+
+/* non-linear invoice slider: 0..1000 -> 0..invoiceMax */
+const invFromPos = p => { const v = Math.round(CONFIG.invoiceMax * Math.pow(p / 1000, 2.2)); return v < 50 ? Math.max(10, Math.round(v / 5) * 5) : v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 50) * 50; };
+const posFromInv = v => Math.round(1000 * Math.pow(Math.min(v, CONFIG.invoiceMax) / CONFIG.invoiceMax, 1 / 2.2));
+
+function setRangeFill(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty("--p", p + "%"); }
+
+/* calculation */
+function calc() {
+  const c = C();
+  const hours = state.invoices * state.minutes / 60;
+  const hourly = state.cost / CONFIG.hoursPerMonth;
+  const curCost = hours * hourly;
+  const saved = hours * state.reduction / 100;
+  const gross = saved * hourly;
+  const sub = c.subscription;
+  const net = gross - sub;
+  const newCost = curCost - gross + sub;
+  const roi = sub > 0 ? net / sub * 100 : 0;
+  return { hours, hourly, curCost, saved, gross, sub, net, newCost, roi,
+    annual: { cur: curCost * 12, nw: newCost * 12, gross: gross * 12, sub: sub * 12, net: net * 12, hours: saved * 12, days: saved * 12 / CONFIG.hoursPerDay } };
+}
+
+/* count-up animation */
+const anim = new Map();
+function tween(el, to, fmt) {
+  const from = anim.has(el) ? anim.get(el).v : to;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || from === to) { el.textContent = fmt(to); anim.set(el, { v: to }); return; }
+  const start = performance.now(), dur = 420; const rec = { v: from }; anim.set(el, rec);
+  const step = t => { if (anim.get(el) !== rec) return; const k = Math.min(1, (t - start) / dur); const e = 1 - Math.pow(1 - k, 3); rec.v = k >= 1 ? to : from + (to - from) * e; el.textContent = fmt(rec.v); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function render() {
+  const r = calc(), c = C();
+  $("d-hours").innerHTML = int(r.hours) + " hrs <small>per month</small>";
+  $("d-cost").innerHTML = money(r.curCost) + " <small>per month</small>";
+
+  tween($("r-annual"), r.annual.net, money);
+  tween($("r-monthly"), r.net, money);
+  tween($("r-roi"), r.roi, v => int(v) + "%");
+  tween($("r-days"), r.annual.days, v => int(v) + " days");
+
+  const max = Math.max(r.curCost, r.newCost, 1);
+  $("b-cur").style.width = (r.curCost / max * 100) + "%";
+  $("b-new").style.width = (Math.max(r.newCost, 0) / max * 100) + "%";
+  $("b-cur-v").textContent = money(r.curCost);
+  $("b-new-v").textContent = money(r.newCost);
+  const red = r.curCost > 0 ? (r.curCost - r.newCost) / r.curCost * 100 : 0;
+  $("r-red").innerHTML = red > 0 ? `<b>${red.toFixed(1)}%</b> projected reduction in processing cost` : "No projected reduction at these volumes";
+
+  const note = $("r-note");
+  if (r.hours === 0) { note.className = "note warn"; note.textContent = "Enter your monthly invoice volume and processing time to see your opportunity."; }
+  else if (r.net <= 0) { note.className = "note warn"; note.textContent = `At this volume, the estimated time value (${money(r.gross)} a month) does not yet cover the indicative subscription (${money(r.sub)} a month). A discovery call will confirm whether a smaller scope or other workflows make the case.`; }
+  else note.className = "note";
+
+  tween($("f-cur"), r.annual.cur, money);
+  tween($("f-new"), r.annual.nw, money);
+  tween($("f-gross"), r.annual.gross, money);
+  tween($("f-net"), r.annual.net, money);
+  $("f-inv").textContent = "After " + money(r.annual.sub) + " annual subscription";
+
+  tween($("p-hours"), r.annual.hours, v => int(v) + " hrs");
+  tween($("p-days"), r.annual.days, v => int(v) + " days");
+
+  renderDelay(r);
+  $("a-sub").textContent = money(r.sub) + " per month (" + c.name + ", indicative)";
+}
+
+function renderDelay(r = calc()) {
+  const m = state.delay;
+  $("w-label").textContent = `If you wait ${m} month${m > 1 ? "s" : ""}`;
+  tween($("w-value"), Math.max(r.net, 0) * m, money);
+  $("w-hours").textContent = `${int(r.saved * m)} employee hours forgone, about ${int(r.saved * m / CONFIG.hoursPerDay)} working days, spent on repetitive processing.`;
+  $("w-track").style.width = (m / 12 * 100) + "%";
+  document.querySelectorAll("#delay button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.m === m)));
+}
+
+/* bind inputs */
+function bindPair(numId, rangeId, key, toPos, fromPos, min, max) {
+  const n = $(numId), r = $(rangeId);
+  const sync = () => { r.value = toPos(state[key]); setRangeFill(r); };
+  r.addEventListener("input", () => { state[key] = fromPos(+r.value); n.value = int(state[key]); setRangeFill(r); render(); });
+  n.addEventListener("input", () => { let v = parseNum(n.value); v = Math.min(Math.max(v, 0), max()); state[key] = v; sync(); render(); });
+  n.addEventListener("blur", () => { state[key] = Math.max(state[key], min); n.value = int(state[key]); sync(); render(); });
+  n.addEventListener("focus", () => n.select());
+  return () => { n.value = int(state[key]); sync(); };
+}
+
+const syncInv = bindPair("inv-n", "inv-r", "invoices", posFromInv, invFromPos, 0, () => 1000000);
+const syncMin = bindPair("min-n", "min-r", "minutes", v => Math.min(v, 60), p => p, 0.5, () => 240);
+const costPos = v => Math.round(Math.min(v, C().costMax) / C().costMax * 100);
+const costFromPos = p => { const step = C().costMax > 50000 ? 1000 : 100; return Math.round(p / 100 * C().costMax / step) * step; };
+const syncCost = bindPair("cost-n", "cost-r", "cost", costPos, costFromPos, 0, () => C().costMax * 10);
+
+/* country segmented */
+const countryEl = $("country");
+Object.entries(CONFIG.countries).forEach(([k, c]) => {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = c.short; b.setAttribute("aria-pressed", String(k === state.country));
+  b.addEventListener("click", () => {
+    state.country = k; state.cost = c.employeeCost;
+    countryEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.k === k)));
+    $("cur-sym").textContent = c.symbol; anim.clear(); syncInv(); syncMin(); syncCost(); render();
+  });
+  countryEl.appendChild(b);
+});
+$("cur-sym").textContent = C().symbol;
+
+document.querySelectorAll("#scenario button").forEach(b => b.addEventListener("click", () => {
+  state.reduction = +b.dataset.v;
+  document.querySelectorAll("#scenario button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.querySelectorAll("#delay button").forEach(b => b.addEventListener("click", () => { state.delay = +b.dataset.m; renderDelay(); }));
+
+/* summary + lead */
+function summary(name, co) {
+  const r = calc(), c = C();
+  return [
+    `Quantum LedgerLine — opportunity assessment${co ? " for " + co : ""}`,
+    ``,
+    `Inputs (${c.name})`,
+    `• Monthly invoice volume: ${int(state.invoices)}`,
+    `• Minutes per invoice: ${state.minutes}`,
+    `• Monthly employee cost: ${money(state.cost)}`,
+    `• Time reduction scenario: ${state.reduction}%`,
+    ``,
+    `Estimated opportunity`,
+    `• Annual net value: ${money(r.annual.net)}`,
+    `• Monthly net value: ${money(r.net)}`,
+    `• Return on subscription: ${int(r.roi)}%`,
+    `• Current annual cost: ${money(r.annual.cur)}`,
+    `• Projected annual cost: ${money(r.annual.nw)}`,
+    `• Hours returned each year: ${int(r.annual.hours)}`,
+    `• Working days returned each year: ${int(r.annual.days)}`,
+    `• Value forgone by waiting 6 months: ${money(Math.max(r.net, 0) * 6)}`,
+    ``,
+    `Illustrative estimate based on 160 working hours per month and an indicative subscription of ${money(r.sub)} per month. Subject to validation in a 14-day proof of concept.`
+  ].join("\n");
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+
+$("copy").addEventListener("click", async () => {
+  const text = summary("", $("l-co").value.trim());
+  try { await navigator.clipboard.writeText(text); toast("Results copied to your clipboard"); }
+  catch { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("Results copied to your clipboard"); } catch { toast("Copy is unavailable in this browser"); } ta.remove(); }
+});
+
+$("lead").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("l-name").value.trim(), co = $("l-co").value.trim(), email = $("l-email").value.trim();
+  const err = $("l-err");
+  if (!name || !co) { err.textContent = "Please add your name and company."; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid work email."; $("l-email").focus(); return; }
+  err.textContent = "";
+  const body = `Hello LedgerLine team,\n\nI'd like to discuss a 14-day proof of concept.\n\nName: ${name}\nCompany: ${co}\nEmail: ${email}\n\n${summary(name, co)}`;
+  const href = `mailto:sales@highvolt.tech?subject=${encodeURIComponent("LedgerLine proof of concept — " + co)}&body=${encodeURIComponent(body)}`;
+  window.open(href, "_top") || (location.href = href);
+  toast("Opening your email app with your assessment");
+});
+
+/* reveal on scroll */
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in-view"); io.unobserve(x.target); } }), { threshold: .08 }) : null;
+document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in-view"));
+
+/* smooth in-page links without touching history */
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => { const t = document.querySelector(a.getAttribute("href")); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
+
+syncInv(); syncMin(); syncCost(); render();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+</script></body>
+</html>
