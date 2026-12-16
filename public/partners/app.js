@@ -12,7 +12,8 @@
   const TODAY0 = '2026-11-11';
   const SITE = 'https://www.quantumledgerline.com';
   const TERMS_PDF = encodeURI('/Quantum Ledger Line Partner Program Terms and Conditions_181126.pdf');
-  const GUIDE_PDF = encodeURI('/Quantum Ledger Line Partner Program Guide.pdf');
+  const GUIDE_PDF = 'https://ai.highvolt.tech/share/collateral/AB6dnasri4WbYATOWDL3LSYD6E4-ebLx';
+  const GUIDE_FILE = 'https://ai.highvolt.tech/api/website-chatbot/public/collateral/share/AB6dnasri4WbYATOWDL3LSYD6E4-ebLx/content?disposition=attachment';
 
   const PLANS = {
     essentials: { name: 'Essentials', price: 7900, desc: 'For sole traders and small teams getting their books automated.',
@@ -431,7 +432,7 @@
         <div class="eyebrow">LedgerLine <span class="life">Lifetime</span> Partnership Program</div>
         <h1>Your clients grow.<br>Your revenue grows.</h1>
         <p class="lede">For accountants, bookkeepers, virtual CFOs and finance advisors. Bring LedgerLine to your clients and earn 20% fixed commission for as long as they stay.</p>
-        <div class="ctas"><button class="btn lg grad" data-go="signup">Become a founding partner</button><a class="btn ghost lg dl" href="${GUIDE_PDF}" download="Quantum Ledger Line Partner Program Guide.pdf"><span class="dl-ico" aria-hidden="true"></span>Download program details</a></div>
+        <div class="ctas"><button class="btn lg grad" data-go="signup">Become a founding partner</button><a class="btn ghost lg dl" href="${GUIDE_PDF}" target="_blank" rel="noopener noreferrer" data-dl-guide><span class="dl-ico" aria-hidden="true"></span>Download program details</a></div>
         <div class="logo-trail" aria-hidden="true"><div class="logo-track">${'<img src="/partners/aira-consulting.png?v=2" alt="">'.repeat(4).repeat(2)}</div></div>
       </section>
 
@@ -1599,6 +1600,14 @@
   }
 
   document.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-dl-guide]')) {
+      const file = document.createElement('a');
+      file.href = GUIDE_FILE;
+      file.rel = 'noopener';
+      document.body.appendChild(file);
+      file.click();
+      file.remove();
+    }
     const el = ev.target.closest('[data-act],[data-go],[data-tab],[data-jump],[data-plan],[data-cycle],[data-cf],[data-sched],[data-sx],[data-invco]');
     if (!el) return;
     const d = el.dataset;
