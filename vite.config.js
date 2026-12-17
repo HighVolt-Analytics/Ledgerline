@@ -17,6 +17,7 @@ function partnershipRoutes() {
     name: 'partnership-routes',
     configureServer(server) {
       const php = startPartnerApi();
+      server.middlewares.use(serveProgramGuide);
       server.middlewares.use(proxyPartnerApi);
       server.middlewares.use(servePartnership);
       const stop = () => {
@@ -27,6 +28,7 @@ function partnershipRoutes() {
     },
     configurePreviewServer(server) {
       const php = startPartnerApi();
+      server.middlewares.use(serveProgramGuide);
       server.middlewares.use(proxyPartnerApi);
       server.middlewares.use(servePartnership);
       const stop = () => {
@@ -60,6 +62,42 @@ function startPartnerApi() {
   }
   child.on('error', () => {});
   return child;
+}
+
+const GUIDE_FILE_URL = 'https://ai.highvolt.tech/api/website-chatbot/public/collateral/share/AB6dnasri4WbYATOWDL3LSYD6E4-ebLx/content?disposition=attachment';
+const GUIDE_FILE_NAME = 'Quantum Ledger Line Partner Program Guide.pdf';
+
+function serveProgramGuide(req, res, next) {
+  const url = req.url || '/';
+  if ((url.split('?')[0]) !== '/api/partners/program-guide.php') return next();
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.statusCode = 405;
+    res.end();
+    return;
+  }
+  fetch(GUIDE_FILE_URL)
+    .then(async (upstream) => {
+      const body = Buffer.from(await upstream.arrayBuffer());
+      if (!upstream.ok || body.subarray(0, 4).toString() !== '%PDF') {
+        res.statusCode = 502;
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.end('The program guide could not be downloaded.');
+        return;
+      }
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${GUIDE_FILE_NAME}"`);
+      res.setHeader('Content-Length', body.length);
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (req.method === 'HEAD') res.end();
+      else res.end(body);
+    })
+    .catch(() => {
+      res.statusCode = 502;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end('The program guide could not be downloaded.');
+    });
 }
 
 function proxyPartnerApi(req, res, next) {
