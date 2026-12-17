@@ -13,7 +13,7 @@
   const SITE = 'https://www.quantumledgerline.com';
   const TERMS_PDF = encodeURI('/Quantum Ledger Line Partner Program Terms and Conditions_181126.pdf');
   const GUIDE_PDF = 'https://ai.highvolt.tech/share/collateral/AB6dnasri4WbYATOWDL3LSYD6E4-ebLx';
-  const GUIDE_FILE = 'https://ai.highvolt.tech/api/website-chatbot/public/collateral/share/AB6dnasri4WbYATOWDL3LSYD6E4-ebLx/content?disposition=attachment';
+  const GUIDE_FILE = '/api/partners/program-guide.php';
 
   const PLANS = {
     essentials: { name: 'Essentials', price: 7900, desc: 'For sole traders and small teams getting their books automated.',
@@ -1603,7 +1603,7 @@
     if (ev.target.closest('[data-dl-guide]')) {
       const file = document.createElement('a');
       file.href = GUIDE_FILE;
-      file.rel = 'noopener';
+      file.download = 'Quantum Ledger Line Partner Program Guide.pdf';
       document.body.appendChild(file);
       file.click();
       file.remove();
