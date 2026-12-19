@@ -528,7 +528,7 @@ export default function QuantumLedgerLinkPage() {
                 <p className="hero-solution r">
                   <span className="solution-cta-wrap">
                     <a className="solution-cta" href="/opportunity-calculator/index.html">
-                      <span>Find your solution for the people behind the numbers.</span>
+                      <span>Find your saving opportunities for the people behind the numbers.</span>
                     </a>
                   </span>
                 </p>

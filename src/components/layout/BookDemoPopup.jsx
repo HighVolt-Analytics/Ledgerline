@@ -437,6 +437,9 @@ export default function BookDemoPopup() {
               <p className="demo-pop__brand-by">by High Volt Analytics</p>
             </div>
           </div>
+          <a className="demo-pop__savings demo-pop__glass" href="/opportunity-calculator/index.html">
+            Find your saving opportunities
+          </a>
         </div>
 
         <div className="demo-pop__body">
