@@ -34,6 +34,11 @@ export default function InteractiveTourPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main className="mx-auto w-full max-w-[1200px] px-4 pb-16 pt-28 sm:px-6 sm:pt-32">
+        <div
+          className="interactive-tour-share"
+          data-share={active.slug}
+          data-share-label={active.title}
+        >
         <div className="mb-6">
           <p className="font-mono text-[12px] uppercase tracking-[0.28em] text-muted-foreground">
             Product walkthrough
@@ -65,7 +70,7 @@ export default function InteractiveTourPage() {
           })}
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-white/20 bg-black shadow-lg">
+        <div className="interactive-tour-stage overflow-hidden rounded-2xl border border-white/20 bg-black shadow-lg">
           {active.id ? (
             <SupademoEmbed key={active.id} title={active.title} src={embedSrc(active.id)} />
           ) : null}
@@ -74,6 +79,7 @@ export default function InteractiveTourPage() {
         <div className="mt-8 flex items-center gap-3 text-sm text-muted-foreground">
           <Logo className="h-7 sm:h-8" />
           <span>Ledgerline interactive demo</span>
+        </div>
         </div>
       </main>
     </div>

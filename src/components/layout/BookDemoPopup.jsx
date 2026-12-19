@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import ShareLink from '../ShareLink';
 import { bookDemoPath } from '../../data/navigation';
 import { createBookingApi, enquiryAttemptForDetails } from '../../lib/bookingClient';
 
@@ -101,12 +102,6 @@ async function requestEnquiryToken({ containerRef, widgetRef, turnstileRef, toke
 
 const api = createBookingApi({ baseUrl: API_BASE, v2BaseUrl: V2_API_BASE });
 
-const STATS = [
-  { value: '40%', label: 'Cost savings', icon: 'coins' },
-  { value: '98%', label: 'Processing time saved', icon: 'clock' },
-  { value: '24/7', label: 'Automated & accurate', icon: 'shield' },
-];
-
 function alreadyDismissed() {
   try {
     return sessionStorage.getItem(STORAGE_KEY) === '1';
@@ -123,28 +118,13 @@ function rememberDismissed() {
   }
 }
 
-function StatIcon({ name }) {
-  if (name === 'coins') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <ellipse cx="12" cy="7" rx="7" ry="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      </svg>
-    );
-  }
-  if (name === 'clock') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.6" />
-        <path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    );
-  }
+function ClickIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3.5 19 6.5v5.2c0 4.2-2.8 7.2-7 8.8-4.2-1.6-7-4.6-7-8.8V6.5L12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9.2 11.2V5.4a1.5 1.5 0 0 1 3 0v5.1" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M12.2 10.6V8.7a1.5 1.5 0 0 1 3 0v2.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M15.2 11.1V9.8a1.5 1.5 0 1 1 3 0v5.4c0 3-2.1 5.3-5.2 5.3h-.7c-2.2 0-3.7-.8-5-2.6L5.4 14.7a1.55 1.55 0 0 1 2.4-1.95L9.2 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16.8 4.2 18.4 2.6M19.6 6.4h2.2M16.6 8.6l1.5 1.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -182,7 +162,7 @@ function FieldIcon({ name }) {
 }
 
 export default function BookDemoPopup() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef(null);
@@ -215,6 +195,11 @@ export default function BookDemoPopup() {
       setShowLauncher(false);
       return;
     }
+    if (hash === '#book-demo') {
+      setOpen(true);
+      setShowLauncher(false);
+      return;
+    }
     if (alreadyDismissed()) {
       setOpen(false);
       setShowLauncher(true);
@@ -222,7 +207,7 @@ export default function BookDemoPopup() {
     }
     setOpen(true);
     setShowLauncher(false);
-  }, [onBookDemoPage]);
+  }, [onBookDemoPage, hash]);
 
   useEffect(() => () => {
     if (widgetRef.current !== null && window.turnstile) window.turnstile.remove(widgetRef.current);
@@ -419,6 +404,9 @@ export default function BookDemoPopup() {
       <div
         ref={dialogRef}
         className="demo-pop__card"
+        id="book-demo"
+        data-share="book-demo"
+        data-share-label="Get in Touch"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -437,9 +425,6 @@ export default function BookDemoPopup() {
               <p className="demo-pop__brand-by">by High Volt Analytics</p>
             </div>
           </div>
-          <a className="demo-pop__savings demo-pop__glass" href="/opportunity-calculator/index.html">
-            Find your saving opportunities
-          </a>
         </div>
 
         <div className="demo-pop__body">
@@ -450,20 +435,14 @@ export default function BookDemoPopup() {
             <p id={descriptionId} className="demo-pop__lead">
               Automate invoice-to-pay, eliminate repetitive accounting work and retain complete financial control.
             </p>
-            <div className="demo-pop__offer">
-              <ul className="demo-pop__stats">
-                {STATS.map((item) => (
-                  <li key={item.label} className="demo-pop__glass">
-                    <span className="demo-pop__mark" aria-hidden="true">
-                      <StatIcon name={item.icon} />
-                    </span>
-                    <span className="demo-pop__stat-copy">
-                      <strong>{item.value}</strong> {item.label}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <a className="demo-pop__savings" href="/opportunity-calculator/index.html">
+              <span className="demo-pop__savings-inner demo-pop__glass">
+                <span className="demo-pop__savings-icon" aria-hidden="true">
+                  <ClickIcon />
+                </span>
+                <span>Find your saving opportunities</span>
+              </span>
+            </a>
           </div>
 
           <form ref={formRef} className="demo-pop__panel" onSubmit={onSubmit} aria-busy={submitting}>
@@ -517,6 +496,7 @@ export default function BookDemoPopup() {
             </>}
           </form>
         </div>
+        <ShareLink hash="book-demo" label="Get in Touch" className="demo-pop__share" />
       </div>
     </div>}
     {showLauncher && !onBookDemoPage && <button ref={launcherRef} className="demo-pop__launcher" type="button" onClick={openEnquiry}>Get in Touch</button>}

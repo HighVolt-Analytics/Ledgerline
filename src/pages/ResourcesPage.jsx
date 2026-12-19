@@ -84,7 +84,7 @@ export default function ResourcesPage() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             {caseStudies.map((study) => (
-              <article key={study.href} className="study-card">
+              <article key={study.href} className="study-card" data-share={study.company.toLowerCase()} data-share-label={study.company}>
                 <div className="study-card__media">
                   <img src={study.image} alt="" />
                   <div className="study-card__veil" aria-hidden />
@@ -122,6 +122,8 @@ export default function ResourcesPage() {
               <article
                 key={item.title}
                 className="rounded-2xl border border-border bg-card/60 p-5 sm:p-6"
+                data-share={item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                data-share-label={item.title}
               >
                 <h3 className="text-lg font-medium tracking-tight text-foreground">{item.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{item.desc}</p>

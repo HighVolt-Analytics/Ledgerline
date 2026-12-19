@@ -28,6 +28,8 @@ export default function GradientCard({
   return (
     <motion.div
       className="industry-card-motion"
+      data-share={String(title || 'industry').toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+      data-share-label={title}
       variants={cardMotion}
       initial="rest"
       animate="rest"

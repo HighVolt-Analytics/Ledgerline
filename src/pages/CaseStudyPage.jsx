@@ -15,9 +15,14 @@ function jumpToTop() {
   document.body.scrollTop = 0;
 }
 
-function StorySection({ section }) {
+function StorySection({ section, index }) {
+  const slug = `${section.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${index + 1}`;
   return (
-    <section className="story-row">
+    <section
+      className="story-row"
+      data-share={slug}
+      data-share-label={section.label}
+    >
       <p className="story-row__label">{section.label}</p>
       <div className="story-row__content">
         {section.paragraphs?.map((paragraph) => (
@@ -61,7 +66,7 @@ export default function CaseStudyPage({ study }) {
     <div className="qll-site story-shell">
       <Header />
       <main className="story-page" data-industry={study.slug}>
-        <section className="story-hero">
+        <section className="story-hero" data-share={`${study.slug}-hero`} data-share-label={`${study.company} case study`}>
           <img
             className="story-hero__media"
             src={study.heroImage}
@@ -97,7 +102,7 @@ export default function CaseStudyPage({ study }) {
         </section>
 
         <div className="story-body" id="story-body">
-          <section className="story-result">
+          <section className="story-result" data-share={`${study.slug}-result`} data-share-label={`${study.company} result`}>
             <h2 className="story-result__title">
               <span className="story-result__metric">{study.resultMetric}</span>{' '}
               {study.resultRest}
@@ -105,10 +110,10 @@ export default function CaseStudyPage({ study }) {
           </section>
 
           {study.storySections.map((section, index) => (
-            <StorySection key={`${section.label}-${index}`} section={section} />
+            <StorySection key={`${section.label}-${index}`} section={section} index={index} />
           ))}
 
-          <section className="story-row">
+          <section className="story-row" data-share={`about-${study.slug}`} data-share-label={`About ${study.company}`}>
             <p className="story-row__label">About {study.company}</p>
             <div className="story-row__content">
               <p>{study.about}</p>
