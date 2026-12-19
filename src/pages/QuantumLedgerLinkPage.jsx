@@ -76,7 +76,11 @@ const pricingPlans = [
 
 function PricingCard({ plan }) {
   return (
-    <article className={`qll-price-card${plan.featured ? ' qll-price-card--featured' : ''}${plan.popular ? ' qll-price-card--popular' : ''}`}>
+    <article
+      className={`qll-price-card${plan.featured ? ' qll-price-card--featured' : ''}${plan.popular ? ' qll-price-card--popular' : ''}`}
+      data-share={plan.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+      data-share-label={plan.name}
+    >
       {plan.popular ? <p className="qll-price-popular">Most Popular</p> : null}
       <div className="qll-price-top">
         <h3>{plan.name}</h3>
@@ -353,7 +357,7 @@ const mobileHighlights = [
 
 function HowStep({ n, title, desc, visual }) {
   return (
-    <li className="how-step">
+    <li className="how-step" data-share={title.toLowerCase().replace(/[^a-z0-9]+/g, '-')} data-share-label={title}>
       <HowVisual name={visual} />
       <p className="how-step-title">
         {n}. {title}
@@ -510,7 +514,7 @@ export default function QuantumLedgerLinkPage() {
           <div className="grid-bg" aria-hidden="true" />
           <div className="glow" aria-hidden="true" />
           <div className="wrap">
-            <div className="hero-copy">
+            <div className="hero-copy" data-share="hero" data-share-label="Bookkeeping in 3 Clicks">
               <span className="hero-mark" aria-hidden="true" />
               <p className="hero-tabs r">
                 <Link to="/interactive-tour?demo=invoice-to-pay">Invoice to pay</Link>
@@ -528,7 +532,15 @@ export default function QuantumLedgerLinkPage() {
                 <p className="hero-solution r">
                   <span className="solution-cta-wrap">
                     <a className="solution-cta" href="/opportunity-calculator/index.html">
-                      <span>Find your saving opportunities for the people behind the numbers.</span>
+                      <span>
+                        <svg className="solution-cta__click" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M9.2 11.2V5.4a1.5 1.5 0 0 1 3 0v5.1" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                          <path d="M12.2 10.6V8.7a1.5 1.5 0 0 1 3 0v2.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                          <path d="M15.2 11.1V9.8a1.5 1.5 0 1 1 3 0v5.4c0 3-2.1 5.3-5.2 5.3h-.7c-2.2 0-3.7-.8-5-2.6L5.4 14.7a1.55 1.55 0 0 1 2.4-1.95L9.2 14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M16.8 4.2 18.4 2.6M19.6 6.4h2.2M16.6 8.6l1.5 1.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                        </svg>
+                        Find your saving opportunities
+                      </span>
                     </a>
                   </span>
                 </p>
@@ -552,7 +564,7 @@ export default function QuantumLedgerLinkPage() {
               </div>
             </div>
 
-            <div className="hero-video" id="video">
+            <div className="hero-video" id="video" data-share="video" data-share-label="Product video">
               <div className="video r" id="videoWrap">
                 {videoPlaying ? (
                   <iframe
@@ -675,6 +687,8 @@ export default function QuantumLedgerLinkPage() {
                   className="video how-tab-video r"
                   role="tabpanel"
                   hidden={howTab !== index}
+                  data-share={flow.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                  data-share-label={flow.title}
                 >
                   <a
                     className="video-btn"
@@ -706,6 +720,8 @@ export default function QuantumLedgerLinkPage() {
                 className="how-board r"
                 role="tabpanel"
                 hidden={howTab !== index}
+                data-share={flow.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                data-share-label={`${flow.title} how it works`}
               >
                 <header className="how-board-head">
                   <h3>{flow.title} – How It Works</h3>
@@ -744,6 +760,8 @@ export default function QuantumLedgerLinkPage() {
               className="video how-tab-video r"
               role="tabpanel"
               hidden={howTab !== 'document'}
+              data-share="document-approval"
+              data-share-label="Document Approval"
             >
               <a
                 className="video-btn"
@@ -771,6 +789,8 @@ export default function QuantumLedgerLinkPage() {
               className="video how-tab-video r"
               role="tabpanel"
               hidden={howTab !== 'bank'}
+              data-share="bank-to-books"
+              data-share-label="Bank to Books"
             >
               <a
                 className="video-btn"
@@ -801,7 +821,7 @@ export default function QuantumLedgerLinkPage() {
             <p className="eyebrow r">Mobile</p>
             <h2 className="h2 r">Approve from your pocket. Capture from the field.</h2>
             <div className="phones r">
-              <figure className="phone">
+              <figure className="phone" data-share="mobile-home" data-share-label="Your quarter, at a glance">
                 <div className="frame">
                   <img
                     src="/qll/app-home.png"
@@ -812,7 +832,7 @@ export default function QuantumLedgerLinkPage() {
                 </div>
                 <figcaption>Your quarter, at a glance</figcaption>
               </figure>
-              <figure className="phone">
+              <figure className="phone" data-share="mobile-capture" data-share-label="Snap, review, submit">
                 <div className="frame">
                   <img
                     src="/qll/app-capture.png"
@@ -823,7 +843,7 @@ export default function QuantumLedgerLinkPage() {
                 </div>
                 <figcaption>Snap, review, submit</figcaption>
               </figure>
-              <figure className="phone">
+              <figure className="phone" data-share="mobile-approvals" data-share-label="Approvals with context">
                 <div className="frame">
                   <img
                     src="/qll/app-approvals.png"
@@ -848,7 +868,7 @@ export default function QuantumLedgerLinkPage() {
         </section>
 
         <section className="s paper" id="team">
-          <div className="wrap">
+          <div className="wrap" data-share="team" data-share-label="Founder-led. Globally distributed.">
             <p className="eyebrow r">Why us</p>
             <h2 className="h2 r">Founder-led. Globally distributed.</h2>
             <p className="team-proof r">
@@ -879,12 +899,12 @@ export default function QuantumLedgerLinkPage() {
             <h2 className="h2 r">One global team. Close to yours.</h2>
             <p className="lead r">Connect with us across continents globally.</p>
 
-            <div className="presence-map r">
+            <div className="presence-map r" data-share="presence-map" data-share-label="One global team">
               <WorldMap dots={presenceMapDots} lineColor="#2FD4B5" />
 
               <div className="presence-offices">
                 {presenceOffices.map((loc) => (
-                  <div key={loc.city} className="presence-office">
+                  <div key={loc.city} className="presence-office" data-share={`office-${loc.city.toLowerCase()}`} data-share-label={loc.city}>
                     <div className="presence-office-city">
                       <span className={`presence-dot ${loc.color}`} />
                       <h3>{loc.city}</h3>
@@ -919,7 +939,7 @@ export default function QuantumLedgerLinkPage() {
         </section>
 
         <section className="s dark ink2 close" id="close">
-          <div className="wrap">
+          <div className="wrap" data-share="close" data-share-label="See it run on your own invoices">
             <p className="eyebrow r">Next step</p>
             <h2 className="h2 r">See it run on your own invoices.</h2>
             <p className="lead r">

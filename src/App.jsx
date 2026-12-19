@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import BookDemoPopup from './components/layout/BookDemoPopup';
+import CardShares from './components/CardShares';
 import QuantumLedgerLinkPage from './pages/QuantumLedgerLinkPage';
 import InteractiveTourPage from './pages/InteractiveTourPage';
 import ResourcesPage from './pages/ResourcesPage';
@@ -12,6 +13,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <BookDemoPopup />
+      <CardShares />
       <Routes>
         <Route path="/" element={<QuantumLedgerLinkPage />} />
         <Route path="/interactive-tour" element={<InteractiveTourPage />} />

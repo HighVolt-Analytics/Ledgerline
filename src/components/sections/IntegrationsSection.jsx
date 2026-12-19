@@ -95,7 +95,7 @@ export default function IntegrationsSection({ variant = 'cloud' }) {
   return (
     <section id="integrations" className="s dark">
       <div className="wrap">
-        <div className="integrations-layout">
+        <div className="integrations-layout" data-share="integrations" data-share-label="Seamless integrations">
           <div>
             <p className="eyebrow">Integrations</p>
             <h2 className="h2">Seamless integrations for your financial workflow</h2>

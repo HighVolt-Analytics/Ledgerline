@@ -577,7 +577,7 @@ export default function BookDemoPage() {
 
         <section className="book-body">
           <div className="wrap book-split">
-            <div className="book-panel">
+            <div className="book-panel" data-share="book-demo-form" data-share-label="Book a demo">
               {showingForm ? (
                 <form
                   className="book-form"

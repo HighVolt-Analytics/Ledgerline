@@ -2813,6 +2813,33 @@
   }
 }
 
+.share-host,.industry-card-motion,.hero-copy,.hero-video,.how-tab-video,.how-board,.how-step,.phone,.presence-map,.presence-office,.integrations-layout,.interactive-tour-stage,.interactive-tour-share,.story-hero,.story-result,.story-row,.book-panel,.study-card{position:relative}
+.share-host{overflow:visible;margin-bottom:40px}
+.hero:has(.share-host),.story-hero.share-host,.qll-pricing:has(.share-host),.book-hero:has(.share-host),.presence-map.share-host,.study-card.share-host{overflow:visible}
+.industry-card-motion{overflow:visible}
+.share-link{
+  width:28px;height:28px;display:inline-grid;place-items:center;flex:none;
+  border-radius:50%;color:#d7e6ea;text-decoration:none;
+  background:rgba(8,18,24,.72);
+  box-shadow:inset 0 0 0 1px rgba(160,199,209,.28);
+}
+.share-link svg{width:15px;height:15px;display:block}
+.share-link:hover,.share-link:focus-visible{color:#fff;background:rgba(12,28,36,.92);outline:none}
+.share-host > .share-link,
+.qll-price-card > .share-link,
+.qll-site .qll-price-card--featured.share-host > a.share-link{
+  position:absolute;top:calc(100% + 8px);right:0;left:auto;bottom:auto;z-index:4;
+}
+.demo-pop__card.share-host{margin-bottom:0;overflow:auto}
+.demo-pop__share,
+.demo-pop__card > .share-link.demo-pop__share{
+  position:static;top:auto;right:auto;
+  display:grid;margin:20px 0 0 auto;
+  color:#fff;background:rgba(8,16,18,.28);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.demo-pop__share:hover,.demo-pop__share:focus-visible{background:rgba(8,16,18,.5);color:#fff}
+
 .tour-frame {
   position: relative;
   box-sizing: content-box;

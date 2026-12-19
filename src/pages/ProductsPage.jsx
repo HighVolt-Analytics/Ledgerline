@@ -53,7 +53,7 @@ export default function ProductsPage() {
           {productNav.map((product) => {
             const copy = productCopy[product.slug];
             return (
-              <li key={product.slug}>
+              <li key={product.slug} data-share={product.slug} data-share-label={product.label}>
                 <Link
                   to={{ pathname: '/', search: `?product=${product.slug}`, hash: 'product' }}
                   className="flex items-center gap-4 rounded-2xl border border-border bg-card/60 p-3 hover-elevate sm:p-4"
