@@ -49,6 +49,11 @@ h1{font-size:clamp(40px,6vw,68px);line-height:1.03;letter-spacing:-.035em;font-w
 .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
 .card-h h2{font-size:19px;font-weight:600;letter-spacing:-.015em}
 .card-h span{font-size:13px;color:var(--faint)}
+.model-toggle{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;width:100%;max-width:none;margin-bottom:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left}
+.model-toggle h2,.model-toggle p{text-align:left}
+.model.is-open .model-toggle{margin-bottom:28px}
+.inputs-chevron{width:10px;height:10px;margin-top:22px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s ease;flex:none}
+.model.is-open .inputs-chevron{transform:rotate(-135deg)}
 .field{padding:18px 0;border-top:1px solid var(--line)}
 .field:first-of-type{border-top:0;padding-top:0}
 .field-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
@@ -92,7 +97,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .bar-row .lbl{color:var(--muted)}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.bar .cur{background:#4b5f68}
+.bar .cur{background:var(--accent)}
 .bar .new{background:var(--accent)}
 .bar-row b{font-weight:600;min-width:84px;text-align:right}
 .reduction{margin-top:14px;font-size:13.5px;color:var(--muted)}
@@ -116,6 +121,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 section.block{padding:72px 0 0;scroll-margin-top:70px}
 .close{scroll-margin-top:80px}
 .sec-head{max-width:700px;margin-bottom:28px}
+.model-toggle.sec-head{max-width:none;width:100%}
 .sec-head .eyebrow{display:block;margin-bottom:10px}
 .sec-head h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:700}
 .sec-head p{color:var(--muted);font-size:17px;margin-top:12px}
@@ -341,11 +347,15 @@ footer a:hover{color:var(--text)}
     </div>
 
     <section class="block" id="model">
-      <div class="sec-head reveal">
-        <span class="eyebrow">Opportunity model</span>
-        <h2>The same figures as the calculator sheet.</h2>
-        <p>The inputs above are the cells you change. Every number below is calculated from them.</p>
-      </div>
+      <button type="button" class="sec-head model-toggle" id="model-toggle" aria-expanded="false" aria-controls="model-body">
+        <span>
+          <span class="eyebrow">Opportunity model</span>
+          <h2>See your inputs</h2>
+          <p>The inputs above are the cells you change. Every number below is calculated from them.</p>
+        </span>
+        <i class="inputs-chevron" aria-hidden="true"></i>
+      </button>
+      <div id="model-body" hidden>
       <div class="model-grid">
         <div class="card scen-table reveal">
           <table>
@@ -423,6 +433,7 @@ footer a:hover{color:var(--text)}
             <tr><th>Working days forgone</th><td id="w1-days">–</td><td id="w3-days">–</td><td id="w6-days">–</td><td id="w12-days">–</td></tr>
           </tbody>
         </table>
+      </div>
       </div>
     </section>
 
@@ -793,6 +804,13 @@ Object.entries(CONFIG.countries).forEach(([k, c]) => {
   countryEl.appendChild(b);
 });
 $("cur-sym").textContent = C().symbol;
+
+$("model-toggle").addEventListener("click", () => {
+  const open = $("model-toggle").getAttribute("aria-expanded") !== "true";
+  $("model-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+  $("model-body").hidden = !open;
+  $("model").classList.toggle("is-open", open);
+});
 
 document.querySelectorAll("#delay button").forEach(b => b.addEventListener("click", () => { state.delay = +b.dataset.m; renderDelay(); }));
 
