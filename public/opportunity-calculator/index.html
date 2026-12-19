@@ -58,6 +58,7 @@ h1{font-size:clamp(40px,6vw,68px);line-height:1.03;letter-spacing:-.035em;font-w
 .numbox:focus-within{border-color:var(--accent)}
 .numbox span{font-size:13px;color:var(--faint);white-space:nowrap}
 .numbox input{width:100%;background:transparent;border:0;outline:0;text-align:right;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
+.numbox b{margin-left:auto;font-size:15px;font-weight:600}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line-2) var(--p,50%));outline:none;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.45)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.45)}
@@ -98,6 +99,17 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .reduction b{color:var(--accent);font-weight:600}
 .note{margin-top:22px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;display:none}
 .note.warn{display:block;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.3);color:#f5d28f}
+.note.ok{display:block;background:rgba(47,212,181,.08);border:1px solid rgba(47,212,181,.28);color:#b7f3e6}
+.scen-table{margin-top:14px;overflow-x:auto}
+.scen-table table{width:100%;border-collapse:collapse;min-width:640px}
+.scen-table th,.scen-table td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:500}
+.scen-table thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.scen-table td,.scen-table thead th:not(:first-child){text-align:right}
+.scen-table .on{color:var(--accent)}
+.model-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.model-grid .scen-table table{min-width:0}
+.sheet-title{padding:18px 16px 0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+@media (max-width:980px){.model-grid{grid-template-columns:1fr}}
 .result-cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
 
 /* sections */
@@ -289,11 +301,9 @@ footer a:hover{color:var(--text)}
         </div>
 
         <div class="field">
-          <div class="field-top"><span class="lbl" id="scen-l">Estimated processing time reduction<small>Validated during your proof of concept</small></span></div>
-          <div class="seg scen" role="group" aria-labelledby="scen-l" id="scenario">
-            <button type="button" data-v="40" aria-pressed="false"><b>40%</b><em>Conservative</em></button>
-            <button type="button" data-v="60" aria-pressed="true"><b>60%</b><em>Expected</em></button>
-            <button type="button" data-v="80" aria-pressed="false"><b>80%</b><em>Ambitious</em></button>
+          <div class="field-top">
+            <span class="lbl" id="scen-l">Estimated processing time reduction<small>Validated during your proof of concept</small></span>
+            <div class="numbox" id="scenario"><b id="scen-v"></b><span id="scen-name"></span></div>
           </div>
         </div>
 
@@ -330,6 +340,92 @@ footer a:hover{color:var(--text)}
       </aside>
     </div>
 
+    <section class="block" id="model">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Opportunity model</span>
+        <h2>The same figures as the calculator sheet.</h2>
+        <p>The inputs above are the cells you change. Every number below is calculated from them.</p>
+      </div>
+      <div class="model-grid">
+        <div class="card scen-table reveal">
+          <table>
+            <thead><tr><th>Inputs</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><th>Country</th><td id="m-country">–</td></tr>
+              <tr><th>Monthly invoice volume</th><td id="m-inv">–</td></tr>
+              <tr><th>Minutes per invoice</th><td id="m-min">–</td></tr>
+              <tr><th>Monthly employee cost</th><td id="m-cost">–</td></tr>
+              <tr><th>Time reduction scenario</th><td id="m-scen">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card scen-table reveal">
+          <table>
+            <thead><tr><th>Resolved parameters</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><th>Currency</th><td id="m-cur">–</td></tr>
+              <tr><th>Monthly employee cost per person</th><td id="m-ecost">–</td></tr>
+              <tr><th>Monthly subscription</th><td id="m-sub">–</td></tr>
+              <tr><th>Processing time reduction</th><td id="m-red">–</td></tr>
+              <tr><th>Working hours per month</th><td id="m-hpm">–</td></tr>
+              <tr><th>Working hours per day</th><td id="m-hpd">–</td></tr>
+              <tr><th>Hourly employee cost</th><td id="m-hourly">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card scen-table reveal">
+        <table>
+          <thead><tr><th>Financial value</th><th>Monthly</th><th>Annual</th></tr></thead>
+          <tbody>
+            <tr><th>Current processing hours</th><td id="m-hours">–</td><td id="m-hours-y">–</td></tr>
+            <tr><th>Current processing cost</th><td id="m-curcost">–</td><td id="m-curcost-y">–</td></tr>
+            <tr><th>Hours saved</th><td id="m-saved">–</td><td id="m-saved-y">–</td></tr>
+            <tr><th>Gross value of time returned</th><td id="m-gross">–</td><td id="m-gross-y">–</td></tr>
+            <tr><th>LedgerLine subscription</th><td id="m-subm">–</td><td id="m-suby">–</td></tr>
+            <tr><th>Net productivity value</th><td id="m-net">–</td><td id="m-net-y">–</td></tr>
+            <tr><th>Projected processing cost with LedgerLine</th><td id="m-new">–</td><td id="m-new-y">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="model-grid">
+        <div class="card scen-table reveal">
+          <table>
+            <thead><tr><th>Headline results</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><th>Annual net value</th><td id="m-annual">–</td></tr>
+              <tr><th>Return on subscription</th><td id="m-roi">–</td></tr>
+              <tr><th>Working days returned per year</th><td id="m-days">–</td></tr>
+              <tr><th>Projected reduction in processing cost</th><td id="m-redc">–</td></tr>
+              <tr><th>Business case status</th><td id="m-status">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card scen-table reveal">
+          <table>
+            <thead><tr><th>Employee well-being and empowerment</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><th>Hours returned to employees each year</th><td id="m-phours">–</td></tr>
+              <tr><th>Working days for higher-value work each year</th><td id="m-pdays">–</td></tr>
+              <tr><th>Full-time equivalent capacity returned</th><td id="m-fte">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card scen-table reveal">
+        <table>
+          <thead>
+            <tr><th>Cost of waiting</th><th>1 month</th><th>3 months</th><th>6 months</th><th>12 months</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Net value forgone</th><td id="w1-net">–</td><td id="w3-net">–</td><td id="w6-net">–</td><td id="w12-net">–</td></tr>
+            <tr><th>Employee hours forgone</th><td id="w1-hrs">–</td><td id="w3-hrs">–</td><td id="w6-hrs">–</td><td id="w12-hrs">–</td></tr>
+            <tr><th>Working days forgone</th><td id="w1-days">–</td><td id="w3-days">–</td><td id="w6-days">–</td><td id="w12-days">–</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- 1 FINANCIAL VALUE -->
     <section class="block" id="value">
       <div class="sec-head reveal">
@@ -356,6 +452,7 @@ footer a:hover{color:var(--text)}
         <div class="card people-hero reveal">
           <div class="v"><b class="num" id="p-hours">–</b><span>Hours returned to employees each year</span></div>
           <div class="v"><b class="num" id="p-days">–</b><span>Working days for higher-value work</span></div>
+          <div class="v"><b class="num" id="p-fte">–</b><span>Full-time equivalent capacity returned</span></div>
         </div>
         <div class="grid-3">
           <div class="card tile reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Employee well-being</h3><p>Less repetitive workload, fatigue and operational stress.</p></div>
@@ -469,7 +566,9 @@ footer a:hover{color:var(--text)}
           <tr><th>Gross value</th><td>Current hours × time reduction × hourly cost</td></tr>
           <tr><th>Net value</th><td>Gross value − LedgerLine subscription</td></tr>
           <tr><th>Return on subscription</th><td>Net value ÷ subscription</td></tr>
-          <tr><th>Working days returned</th><td>Hours returned ÷ 8</td></tr>
+          <tr><th>Working days returned</th><td>Annual hours saved ÷ 8</td></tr>
+          <tr><th>Full-time equivalent</th><td>Monthly hours saved ÷ 160</td></tr>
+          <tr><th>Cost of waiting</th><td>Monthly net value, floored at zero, × months of delay</td></tr>
           <tr><th>Indicative subscription</th><td id="a-sub">–</td></tr>
         </table>
       </details>
@@ -496,19 +595,20 @@ footer a:hover{color:var(--text)}
 const CONFIG = {
   hoursPerMonth: 160,
   hoursPerDay: 8,
+  reduction: { label: "Ambitious", percent: 80 },
   countries: {
     AU: { name: "Australia",      short: "Australia", currency: "AUD", symbol: "A$",  locale: "en-AU", employeeCost: 6400,  subscription: 500,   costMax: 20000 },
     US: { name: "United States",  short: "USA",       currency: "USD", symbol: "US$", locale: "en-US", employeeCost: 6000,  subscription: 400,   costMax: 20000 },
     SG: { name: "Singapore",      short: "Singapore", currency: "SGD", symbol: "S$",  locale: "en-SG", employeeCost: 5500,  subscription: 500,   costMax: 20000 },
-    IN: { name: "India",          short: "India",     currency: "INR", symbol: "₹",   locale: "en-IN", employeeCost: 60000, subscription: 15000, costMax: 400000 }
+    IN: { name: "India",          short: "India",     currency: "INR", symbol: "₹",   locale: "en-IN", employeeCost: 30000, subscription: 15000, costMax: 400000 }
   },
-  defaults: { country: "AU", invoices: 1000, minutes: 10, reduction: 60, delay: 6 },
+  defaults: { country: "AU", invoices: 1000, minutes: 10, delay: 6 },
   invoiceMax: 20000
 };
 
 const $ = id => document.getElementById(id);
 const state = { country: CONFIG.defaults.country, invoices: CONFIG.defaults.invoices, minutes: CONFIG.defaults.minutes,
-  cost: CONFIG.countries[CONFIG.defaults.country].employeeCost, reduction: CONFIG.defaults.reduction, delay: CONFIG.defaults.delay };
+  cost: CONFIG.countries[CONFIG.defaults.country].employeeCost, reduction: CONFIG.reduction.percent, delay: CONFIG.defaults.delay };
 
 /* formatting */
 const C = () => CONFIG.countries[state.country];
@@ -518,6 +618,17 @@ function money(v, opts = {}) {
   return sign + c.symbol + new Intl.NumberFormat(c.locale, { maximumFractionDigits: 0 }).format(abs);
 }
 const int = v => new Intl.NumberFormat(C().locale, { maximumFractionDigits: 0 }).format(Math.round(v)).replace("-", "−");
+const oneDp = v => {
+  const n = Math.round(v * 10) / 10;
+  const sign = n < 0 ? "−" : "";
+  return sign + new Intl.NumberFormat(C().locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(n));
+};
+const pct1 = v => oneDp(v) + "%";
+const twoDp = v => {
+  const n = Math.round(v * 100) / 100;
+  const sign = n < 0 ? "−" : "";
+  return sign + new Intl.NumberFormat(C().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n));
+};
 const parseNum = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : 0; };
 
 /* non-linear invoice slider: 0..1000 -> 0..invoiceMax */
@@ -527,19 +638,32 @@ const posFromInv = v => Math.round(1000 * Math.pow(Math.min(v, CONFIG.invoiceMax
 function setRangeFill(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; r.style.setProperty("--p", p + "%"); }
 
 /* calculation */
-function calc() {
+function calc(reduction = state.reduction) {
   const c = C();
   const hours = state.invoices * state.minutes / 60;
   const hourly = state.cost / CONFIG.hoursPerMonth;
   const curCost = hours * hourly;
-  const saved = hours * state.reduction / 100;
+  const saved = hours * reduction / 100;
   const gross = saved * hourly;
   const sub = c.subscription;
   const net = gross - sub;
   const newCost = curCost - gross + sub;
   const roi = sub > 0 ? net / sub * 100 : 0;
-  return { hours, hourly, curCost, saved, gross, sub, net, newCost, roi,
-    annual: { cur: curCost * 12, nw: newCost * 12, gross: gross * 12, sub: sub * 12, net: net * 12, hours: saved * 12, days: saved * 12 / CONFIG.hoursPerDay } };
+  const annualHours = saved * 12;
+  return {
+    hours, hourly, curCost, saved, gross, sub, net, newCost, roi,
+    fte: CONFIG.hoursPerMonth > 0 ? saved / CONFIG.hoursPerMonth : 0,
+    costReduction: curCost > 0 ? (curCost - newCost) / curCost * 100 : 0,
+    annual: {
+      cur: curCost * 12,
+      nw: newCost * 12,
+      gross: gross * 12,
+      sub: sub * 12,
+      net: net * 12,
+      hours: annualHours,
+      days: annualHours / CONFIG.hoursPerDay
+    }
+  };
 }
 
 /* count-up animation */
@@ -555,12 +679,12 @@ function tween(el, to, fmt) {
 
 function render() {
   const r = calc(), c = C();
-  $("d-hours").innerHTML = int(r.hours) + " hrs <small>per month</small>";
+  $("d-hours").innerHTML = oneDp(r.hours) + " hrs <small>per month</small>";
   $("d-cost").innerHTML = money(r.curCost) + " <small>per month</small>";
 
   tween($("r-annual"), r.annual.net, money);
   tween($("r-monthly"), r.net, money);
-  tween($("r-roi"), r.roi, v => int(v) + "%");
+  tween($("r-roi"), r.roi, pct1);
   tween($("r-days"), r.annual.days, v => int(v) + " days");
 
   const max = Math.max(r.curCost, r.newCost, 1);
@@ -568,13 +692,12 @@ function render() {
   $("b-new").style.width = (Math.max(r.newCost, 0) / max * 100) + "%";
   $("b-cur-v").textContent = money(r.curCost);
   $("b-new-v").textContent = money(r.newCost);
-  const red = r.curCost > 0 ? (r.curCost - r.newCost) / r.curCost * 100 : 0;
-  $("r-red").innerHTML = red > 0 ? `<b>${red.toFixed(1)}%</b> projected reduction in processing cost` : "No projected reduction at these volumes";
+  $("r-red").innerHTML = r.costReduction > 0 ? `<b>${oneDp(r.costReduction)}%</b> projected reduction in processing cost` : "No projected reduction at these volumes";
 
   const note = $("r-note");
   if (r.hours === 0) { note.className = "note warn"; note.textContent = "Enter your monthly invoice volume and processing time to see your opportunity."; }
   else if (r.net <= 0) { note.className = "note warn"; note.textContent = `At this volume, the estimated time value (${money(r.gross)} a month) does not yet cover the indicative subscription (${money(r.sub)} a month). A discovery call will confirm whether a smaller scope or other workflows make the case.`; }
-  else note.className = "note";
+  else { note.className = "note ok"; note.textContent = "Positive at these inputs."; }
 
   tween($("f-cur"), r.annual.cur, money);
   tween($("f-new"), r.annual.nw, money);
@@ -584,6 +707,49 @@ function render() {
 
   tween($("p-hours"), r.annual.hours, v => int(v) + " hrs");
   tween($("p-days"), r.annual.days, v => int(v) + " days");
+  tween($("p-fte"), r.fte, twoDp);
+
+  $("scen-v").textContent = CONFIG.reduction.percent + "%";
+  $("scen-name").textContent = CONFIG.reduction.label;
+  $("m-country").textContent = c.name;
+  $("m-inv").textContent = int(state.invoices);
+  $("m-min").textContent = oneDp(state.minutes);
+  $("m-cost").textContent = money(state.cost);
+  $("m-scen").textContent = CONFIG.reduction.label;
+  $("m-cur").textContent = c.currency;
+  $("m-ecost").textContent = money(state.cost);
+  $("m-sub").textContent = money(r.sub);
+  $("m-red").textContent = oneDp(state.reduction) + "%";
+  $("m-hpm").textContent = int(CONFIG.hoursPerMonth);
+  $("m-hpd").textContent = int(CONFIG.hoursPerDay);
+  $("m-hourly").textContent = c.symbol + twoDp(r.hourly);
+  $("m-hours").textContent = oneDp(r.hours);
+  $("m-hours-y").textContent = oneDp(r.hours * 12);
+  $("m-curcost").textContent = money(r.curCost);
+  $("m-curcost-y").textContent = money(r.annual.cur);
+  $("m-saved").textContent = oneDp(r.saved);
+  $("m-saved-y").textContent = oneDp(r.annual.hours);
+  $("m-gross").textContent = money(r.gross);
+  $("m-gross-y").textContent = money(r.annual.gross);
+  $("m-subm").textContent = money(r.sub);
+  $("m-suby").textContent = money(r.annual.sub);
+  $("m-net").textContent = money(r.net);
+  $("m-net-y").textContent = money(r.annual.net);
+  $("m-new").textContent = money(r.newCost);
+  $("m-new-y").textContent = money(r.annual.nw);
+  $("m-annual").textContent = money(r.annual.net);
+  $("m-roi").textContent = pct1(r.roi);
+  $("m-days").textContent = int(r.annual.days);
+  $("m-redc").textContent = oneDp(r.costReduction) + "%";
+  $("m-status").textContent = r.hours === 0 ? "Enter your volume and time" : r.net > 0 ? "Positive at these inputs" : "Not positive at these inputs";
+  $("m-phours").textContent = int(r.annual.hours);
+  $("m-pdays").textContent = int(r.annual.days);
+  $("m-fte").textContent = twoDp(r.fte);
+  [1, 3, 6, 12].forEach(months => {
+    $(`w${months}-net`).textContent = money(Math.max(r.net, 0) * months);
+    $(`w${months}-hrs`).textContent = int(r.saved * months);
+    $(`w${months}-days`).textContent = int(r.saved * months / CONFIG.hoursPerDay);
+  });
 
   renderDelay(r);
   $("a-sub").textContent = money(r.sub) + " per month (" + c.name + ", indicative)";
@@ -628,11 +794,6 @@ Object.entries(CONFIG.countries).forEach(([k, c]) => {
 });
 $("cur-sym").textContent = C().symbol;
 
-document.querySelectorAll("#scenario button").forEach(b => b.addEventListener("click", () => {
-  state.reduction = +b.dataset.v;
-  document.querySelectorAll("#scenario button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  render();
-}));
 document.querySelectorAll("#delay button").forEach(b => b.addEventListener("click", () => { state.delay = +b.dataset.m; renderDelay(); }));
 
 /* summary + lead */
@@ -645,12 +806,12 @@ function summary(name, co) {
     `• Monthly invoice volume: ${int(state.invoices)}`,
     `• Minutes per invoice: ${state.minutes}`,
     `• Monthly employee cost: ${money(state.cost)}`,
-    `• Time reduction scenario: ${state.reduction}%`,
+    `• Time reduction: ${CONFIG.reduction.label} ${state.reduction}%`,
     ``,
     `Estimated opportunity`,
     `• Annual net value: ${money(r.annual.net)}`,
     `• Monthly net value: ${money(r.net)}`,
-    `• Return on subscription: ${int(r.roi)}%`,
+    `• Return on subscription: ${pct1(r.roi)}`,
     `• Current annual cost: ${money(r.annual.cur)}`,
     `• Projected annual cost: ${money(r.annual.nw)}`,
     `• Hours returned each year: ${int(r.annual.hours)}`,
