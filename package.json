@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-opportunity-calculator-config.mjs",
     "preview": "vite preview",
     "share-previews": "node scripts/build-share-previews.mjs",
     "partner-api": "node scripts/partner-api.mjs",
-    "test": "tsx --test src/lib/bookingClient.test.mjs tests/partner-auth.test.mjs",
+    "test": "tsx --test src/lib/bookingClient.test.mjs tests/partner-auth.test.mjs tests/opportunity-calculator-model.test.mjs",
     "test:booking": "tsx --test src/lib/bookingClient.test.mjs",
     "test:partners": "tsx --test tests/partner-auth.test.mjs"
   },

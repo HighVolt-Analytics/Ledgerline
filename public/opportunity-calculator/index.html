@@ -188,6 +188,10 @@ section.block{padding:72px 0 0;scroll-margin-top:70px}
 .close li{display:flex;gap:10px;font-size:14.5px;color:var(--text)}
 .close li:before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232fd4b5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/11px no-repeat}
 form.lead{display:grid;gap:12px}
+.assessment-turnstile{min-height:65px}
+.assessment-success{padding:24px;margin-top:12px}
+.assessment-success h3{font-size:20px;margin:10px 0}
+.assessment-success p{color:var(--muted);margin:0 0 18px}
 .in{display:block}
 .in span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 .in input{width:100%;height:46px;border-radius:12px;background:var(--bg);border:1px solid var(--line-2);padding:0 14px;font-size:15px;outline:0}
@@ -582,13 +586,20 @@ footer a:hover{color:var(--text)}
             <label class="in"><span>Company</span><input id="l-co" autocomplete="organization" required></label>
           </div>
           <label class="in"><span>Work email</span><input id="l-email" type="email" autocomplete="email" required></label>
+          <div class="assessment-turnstile" id="assessment-turnstile" aria-label="Security verification"></div>
           <div class="err" id="l-err" role="alert"></div>
           <div class="form-actions">
-            <button class="btn btn-primary btn-lg" type="submit">Request my proof of concept</button>
+            <button class="btn btn-primary btn-lg" id="assessment-submit" type="submit">Request my proof of concept</button>
             <button class="btn btn-ghost btn-lg" type="button" id="copy">Copy my results</button>
           </div>
-          <p class="fine">Your assessment is sent to sales@highvolt.tech from your own email app. Prefer to talk? <a href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>.</p>
+          <p class="fine">We will email your assessment and the LedgerLine team will contact you. Prefer to talk? <a href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>.</p>
         </form>
+        <div class="card assessment-success" id="assessment-success" role="status" aria-live="polite" hidden>
+          <span class="eyebrow">Request received</span>
+          <h3>Your assessment is being prepared.</h3>
+          <p>We’ll email it to you after processing and the LedgerLine team will follow up. The request has been accepted; this does not confirm email delivery.</p>
+          <a class="btn btn-ghost" href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>
+        </div>
       </div>
     </div>
 
@@ -624,29 +635,15 @@ footer a:hover{color:var(--text)}
 
 <div class="toast" id="toast" role="status"></div>
 
-<script>
+<script type="module">
+import './runtime-config.js'
+import { CONFIG, calculate } from './model.js'
 /* ---------------------------------------------------------------
    SETTINGS
    Country figures come from the calculator Settings sheet.
    LedgerLine cost = monthly subscription + variable cost × invoices.
    Visitors mainly change invoice volume and minutes per invoice.
 ---------------------------------------------------------------- */
-const CONFIG = {
-  hoursPerMonth: 160,
-  hoursPerDay: 8,
-  reduction: { label: "Ambitious", percent: 80 },
-  sensitivityVolumes: [50, 100, 250, 500, 1000, 2000, 5000, 10000, 20000],
-  sensitivityReductions: [30, 40, 50, 60, 70, 80],
-  countries: {
-    AU: { name: "Australia",      short: "Australia", currency: "AUD", symbol: "A$",  locale: "en-AU", employeeCost: 4800,  subscription: 500,   variableCost: 0.25, costMax: 20000 },
-    US: { name: "United States",  short: "USA",       currency: "USD", symbol: "US$", locale: "en-US", employeeCost: 6000,  subscription: 400,   variableCost: 20,   costMax: 20000 },
-    SG: { name: "Singapore",      short: "Singapore", currency: "SGD", symbol: "S$",  locale: "en-SG", employeeCost: 5500,  subscription: 500,   variableCost: 20,   costMax: 20000 },
-    IN: { name: "India",          short: "India",     currency: "INR", symbol: "₹",   locale: "en-IN", employeeCost: 30000, subscription: 10000, variableCost: 20,   costMax: 400000 }
-  },
-  defaults: { country: "AU", invoices: 1000, minutes: 10, delay: 6 },
-  invoiceMax: 20000
-};
-
 const $ = id => document.getElementById(id);
 const state = { country: CONFIG.defaults.country, invoices: CONFIG.defaults.invoices, minutes: CONFIG.defaults.minutes,
   cost: CONFIG.countries[CONFIG.defaults.country].employeeCost, reduction: CONFIG.reduction.percent, delay: CONFIG.defaults.delay };
@@ -681,33 +678,7 @@ function setRangeFill(r) { const p = (r.value - r.min) / (r.max - r.min) * 100; 
 
 /* calculation */
 function calc(reduction = state.reduction, invoices = state.invoices) {
-  const c = C();
-  const hours = invoices * state.minutes / 60;
-  const hourly = state.cost / CONFIG.hoursPerMonth;
-  const curCost = hours * hourly;
-  const saved = hours * reduction / 100;
-  const gross = saved * hourly;
-  const baseSub = c.subscription;
-  const variable = c.variableCost * invoices;
-  const sub = baseSub + variable;
-  const net = gross - sub;
-  const newCost = curCost - gross + sub;
-  const roi = sub > 0 ? net / sub * 100 : 0;
-  const annualHours = saved * 12;
-  return {
-    hours, hourly, curCost, saved, gross, baseSub, variable, sub, net, newCost, roi,
-    fte: CONFIG.hoursPerMonth > 0 ? saved / CONFIG.hoursPerMonth : 0,
-    costReduction: curCost > 0 ? (curCost - newCost) / curCost * 100 : 0,
-    annual: {
-      cur: curCost * 12,
-      nw: newCost * 12,
-      gross: gross * 12,
-      sub: sub * 12,
-      net: net * 12,
-      hours: annualHours,
-      days: annualHours / CONFIG.hoursPerDay
-    }
-  };
+  return calculate({ country: state.country, minutes: state.minutes, cost: state.cost }, reduction, invoices);
 }
 
 /* count-up animation */
@@ -885,6 +856,117 @@ $("model-toggle").addEventListener("click", () => {
 });
 
 document.querySelectorAll("#delay button").forEach(b => b.addEventListener("click", () => { state.delay = +b.dataset.m; renderDelay(); }));
+
+const leadForm = $('lead');
+const leadSubmit = $('assessment-submit');
+const leadError = $('l-err');
+const successCard = $('assessment-success');
+const runtimeConfig = window.LEDGERLINE_CALCULATOR_CONFIG || {};
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+let turnstileLoading;
+let turnstileApi;
+let turnstileWidget = null;
+let preparedToken = '';
+let tokenCreatedAt = 0;
+let tokenWaiters = [];
+let tokenPending = null;
+let requestBusy = false;
+let requestKey = '';
+
+function loadAssessmentTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  turnstileLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = TURNSTILE_SRC;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Security verification is unavailable.'));
+    script.onerror = () => { turnstileLoading = null; reject(new Error('Security verification is unavailable.')); };
+    document.head.appendChild(script);
+  });
+  return turnstileLoading;
+}
+
+async function prepareAssessmentToken() {
+  if (!runtimeConfig.turnstileSiteKey) throw new Error('The security check is temporarily unavailable. Please try again later.');
+  turnstileApi = await loadAssessmentTurnstile();
+  if (turnstileWidget === null) {
+    turnstileWidget = turnstileApi.render($('assessment-turnstile'), {
+      sitekey: runtimeConfig.turnstileSiteKey,
+      action: 'opportunity_assessment',
+      execution: 'execute',
+      appearance: 'interaction-only',
+      callback: token => {
+        preparedToken = token;
+        tokenCreatedAt = Date.now();
+        tokenWaiters.splice(0).forEach(waiter => waiter.resolve(token));
+      },
+      'error-callback': () => tokenWaiters.splice(0).forEach(waiter => waiter.reject(new Error('Security verification failed. Please try again.'))),
+      'expired-callback': () => { preparedToken = ''; tokenCreatedAt = 0; },
+    });
+  }
+  if (preparedToken && Date.now() - tokenCreatedAt < 240000) return preparedToken;
+  if (tokenPending) return tokenPending;
+  preparedToken = '';
+  tokenPending = new Promise((resolve, reject) => tokenWaiters.push({ resolve, reject }));
+  turnstileApi.execute(turnstileWidget);
+  try { return await tokenPending; }
+  finally { tokenPending = null; }
+}
+
+leadForm.addEventListener('focusin', () => {
+  if (!preparedToken && !requestBusy && runtimeConfig.turnstileSiteKey) prepareAssessmentToken().catch(() => {});
+}, { once: true });
+
+leadForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (requestBusy) return;
+  leadError.textContent = '';
+  const fullName = $('l-name').value.trim();
+  const company = $('l-co').value.trim();
+  const workEmail = $('l-email').value.trim();
+  if (!fullName || !company || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(workEmail)) {
+    leadError.textContent = 'Enter your name, company and a valid work email.';
+    return;
+  }
+  if (!runtimeConfig.apiBase) {
+    leadError.textContent = 'Online assessment requests are temporarily unavailable. Your entries are still here; please try again later.';
+    return;
+  }
+  requestBusy = true;
+  leadSubmit.disabled = true;
+  leadSubmit.textContent = 'Preparing your assessment…';
+  try {
+    const turnstileToken = await prepareAssessmentToken();
+    requestKey ||= crypto.randomUUID();
+    const response = await fetch(`${runtimeConfig.apiBase}/api/v2/calculator/assessments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName, company, workEmail, turnstileToken, idempotencyKey: requestKey,
+        inputs: { country: state.country, currency: CONFIG.countries[state.country].currency, invoices: state.invoices, minutes: state.minutes, cost: state.cost, reduction: state.reduction, delay: state.delay },
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.status !== 'accepted') {
+      if (data.status === 'daily_limit' || data.status === 'recipient_limit' || data.status === 'rate_limited') throw new Error('We’ve reached today’s request limit. Your entries are still here. Please contact sales@highvolt.tech or try tomorrow.');
+      throw new Error('We could not submit your request. Your details and calculator selections are still here; please try again.');
+    }
+    requestKey = '';
+    leadForm.hidden = true;
+    successCard.hidden = false;
+    successCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (error) {
+    leadError.textContent = error instanceof Error ? error.message : 'We could not submit your request. Please try again.';
+    preparedToken = '';
+    tokenCreatedAt = 0;
+    if (turnstileWidget !== null && turnstileApi) turnstileApi.reset(turnstileWidget);
+  } finally {
+    requestBusy = false;
+    leadSubmit.disabled = false;
+    leadSubmit.textContent = 'Request my proof of concept';
+  }
+});
 
 /* summary + lead */
 function summary(name, co) {
