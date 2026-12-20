@@ -37,8 +37,8 @@ try {
   const navigate=async url=>{const old=pageLoadCount;await send('Page.navigate',{url});for(let i=0;i<100&&pageLoadCount===old;i++)await delay(50);assert.ok(pageLoadCount>old,'page load event must complete before interaction')}
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
     let testConfig={apiBase:'https://mock-calculator.test',turnstileSiteKey:'mock-site-key'};Object.defineProperty(window,'LEDGERLINE_CALCULATOR_CONFIG',{configurable:false,get(){return testConfig},set(v){if(v?.apiBase)testConfig=v}});
-    window.__mockMode='success'; window.__posts=[]; window.__turnstileExecutions=0;
-    window.turnstile={render(_node,opts){window.__turnstileCallback=opts.callback;return 'mock-widget'},execute(){window.__turnstileExecutions++;window.__turnstileCallback('mock-turnstile-token')},reset(){}};
+    window.__mockMode='success'; window.__posts=[]; window.__turnstileExecutions=0;window.__turnstileAction='';
+    window.turnstile={render(_node,opts){window.__turnstileAction=opts.action;window.__turnstileCallback=opts.callback;window.__turnstileError=opts['error-callback'];return 'mock-widget'},execute(){window.__turnstileExecutions++;if(window.__turnstileAction!=='book_demo'){window.__turnstileError();return}window.__turnstileCallback('mock-turnstile-token')},reset(){}};
     const originalFetch=window.fetch.bind(window);
     window.fetch=async (input,init={})=>{const url=typeof input==='string'?input:input.url;if(url==='https://mock-calculator.test/api/v2/calculator/assessments'){window.__posts.push({method:init.method,body:JSON.parse(init.body)});const mode=window.__mockMode;let status=202,payload={status:'accepted'};if(mode==='disabled'){status=404;payload={status:'disabled'}}else if(mode==='retry'){status=window.__posts.length===1?503:202;payload={status:status===202?'accepted':'error'}};return new Response(JSON.stringify(payload),{status,headers:{'content-type':'application/json'}})}return originalFetch(input,init)};
   `})
@@ -48,9 +48,9 @@ try {
   const fill=()=>evaluate(`(()=>{document.querySelector('#l-name').value='Browser Test';document.querySelector('#l-co').value='Synthetic Company';document.querySelector('#l-email').value='browser.test@example.test';document.querySelector('#assessment-submit').click();return true})()`)
   await waitFor("document.querySelector('#assessment-submit') !== null")
   await fill(); await waitFor("!document.querySelector('#assessment-success').hidden")
-  const success=await evaluate(`({count:__posts.length,method:__posts[0]?.method,confirmation:!document.querySelector('#assessment-success').hidden,turnstile:__turnstileExecutions,sections:['01','02','03','04','05'].every(n=>document.body.innerText.includes(n+' ·')),copyButton:!!document.querySelector('#copy'),bookCall:[...document.querySelectorAll('a')].some(a=>a.textContent.includes('Book a call')),footerEmail:[...document.querySelectorAll('footer a[href^="mailto:"]')].some(a=>a.href==='mailto:sales@highvolt.tech')})`)
+  const success=await evaluate(`({count:__posts.length,method:__posts[0]?.method,confirmation:!document.querySelector('#assessment-success').hidden,turnstile:__turnstileExecutions,turnstileAction:__turnstileAction,sections:['01','02','03','04','05'].every(n=>document.body.innerText.includes(n+' ·')),copyButton:!!document.querySelector('#copy'),bookCall:[...document.querySelectorAll('a')].some(a=>a.textContent.includes('Book a call')),footerEmail:[...document.querySelectorAll('footer a[href^="mailto:"]')].some(a=>a.href==='mailto:sales@highvolt.tech')})`)
   assert.equal(success.count,1);assert.equal(success.method,'POST');assert.equal(success.confirmation,true);assert.ok(success.turnstile>=1)
-  assert.equal(success.sections,true);assert.equal(success.copyButton,true);assert.equal(success.bookCall,true);assert.equal(success.footerEmail,true)
+  assert.equal(success.turnstileAction,'book_demo');assert.equal(success.sections,true);assert.equal(success.copyButton,true);assert.equal(success.bookCall,true);assert.equal(success.footerEmail,true)
   assert.equal(frames.some(url=>url.startsWith('mailto:')),false,'form must not navigate to mailto')
 
   await navigate(`http://127.0.0.1:${webPort}/opportunity-calculator/`)
