@@ -893,7 +893,7 @@ async function prepareAssessmentToken() {
   if (turnstileWidget === null) {
     turnstileWidget = turnstileApi.render($('assessment-turnstile'), {
       sitekey: runtimeConfig.turnstileSiteKey,
-      action: 'opportunity_assessment',
+      action: 'book_demo',
       execution: 'execute',
       appearance: 'interaction-only',
       callback: token => {
