@@ -1002,19 +1002,6 @@ $("copy").addEventListener("click", async () => {
     try { document.execCommand("copy"); toast("Results copied to your clipboard"); } catch { toast("Copy is unavailable in this browser"); } ta.remove(); }
 });
 
-$("lead").addEventListener("submit", e => {
-  e.preventDefault();
-  const name = $("l-name").value.trim(), co = $("l-co").value.trim(), email = $("l-email").value.trim();
-  const err = $("l-err");
-  if (!name || !co) { err.textContent = "Please add your name and company."; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid work email."; $("l-email").focus(); return; }
-  err.textContent = "";
-  const body = `Hello LedgerLine team,\n\nI'd like to discuss a 14-day proof of concept.\n\nName: ${name}\nCompany: ${co}\nEmail: ${email}\n\n${summary(name, co)}`;
-  const href = `mailto:sales@highvolt.tech?subject=${encodeURIComponent("LedgerLine proof of concept — " + co)}&body=${encodeURIComponent(body)}`;
-  window.open(href, "_top") || (location.href = href);
-  toast("Opening your email app with your assessment");
-});
-
 /* reveal on scroll */
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in-view"); io.unobserve(x.target); } }), { threshold: .08 }) : null;
 document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in-view"));
