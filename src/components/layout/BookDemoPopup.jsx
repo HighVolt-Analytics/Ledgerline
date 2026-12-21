@@ -436,7 +436,7 @@ export default function BookDemoPopup() {
               Automate invoice-to-pay, eliminate repetitive accounting work and retain complete financial control.
             </p>
             <a className="demo-pop__savings" href="/opportunity-calculator/index.html">
-              <span className="demo-pop__savings-inner demo-pop__glass">
+              <span className="demo-pop__savings-inner">
                 <span className="demo-pop__savings-icon" aria-hidden="true">
                   <ClickIcon />
                 </span>

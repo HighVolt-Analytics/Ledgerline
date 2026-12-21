@@ -3707,11 +3707,11 @@ select.book-input{
   width:fit-content;
   max-width:100%;
   margin-top:22px;
-  padding:2px;
+  padding:3px;
   border-radius:999px;
   color:#fff;
   text-decoration:none;
-  box-shadow:0 12px 28px rgba(0,0,0,.22);
+  box-shadow:0 0 18px rgba(122,246,255,.28), 0 12px 28px rgba(0,0,0,.22);
   transition:transform .2s ease,box-shadow .2s ease;
 }
 .demo-pop__savings::before{
@@ -3721,13 +3721,13 @@ select.book-input{
   inset:-140%;
   background:conic-gradient(
     from 0deg,
-    rgba(125,255,168,.18) 0deg,
-    #7dffa8 48deg,
-    rgba(122,246,255,.9) 96deg,
-    rgba(125,255,168,.18) 150deg,
-    #2FD4B5 220deg,
-    rgba(255,255,255,.55) 280deg,
-    rgba(125,255,168,.18) 360deg
+    #0e8f86 0deg,
+    #2FD4B5 50deg,
+    #1494c2 110deg,
+    #7AF6FF 160deg,
+    #1aa88a 220deg,
+    #3DDC84 280deg,
+    #0e8f86 360deg
   );
   animation:solution-border-spin 3.2s linear infinite;
 }
@@ -3740,17 +3740,23 @@ select.book-input{
   min-height:50px;
   padding:7px 18px 7px 7px;
   border-radius:inherit;
+  border:0;
+  background-color:rgba(8,18,22,.58);
+  background-image:linear-gradient(180deg, rgba(47,212,181,.16), rgba(8,16,18,.04) 46%);
   color:#fff;
   font-size:16px;
   font-weight:650;
   line-height:1.2;
   overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(47,212,181,.35), inset 0 -1px 0 rgba(0,0,0,.28);
+  backdrop-filter:blur(22px) saturate(170%);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);
 }
 .demo-pop__savings-inner::after{
   content:"";
   position:absolute;
   inset:0;
-  background:linear-gradient(110deg, transparent 28%, rgba(255,255,255,.28) 48%, transparent 68%);
+  background:linear-gradient(110deg, transparent 28%, rgba(47,212,181,.28) 48%, transparent 68%);
   transform:translateX(-120%);
   animation:demo-pop-savings-shine 3.6s ease-in-out infinite;
   pointer-events:none;
@@ -3759,10 +3765,11 @@ select.book-input{
   transform:translateY(-1px);
   color:#fff;
   text-decoration:none;
-  box-shadow:0 16px 34px rgba(0,0,0,.28);
+  box-shadow:0 0 22px rgba(122,246,255,.4), 0 16px 34px rgba(0,0,0,.28);
 }
 .demo-pop__savings:hover .demo-pop__savings-inner{
-  background-color:rgba(8,16,18,.28);
+  background-color:rgba(8,18,22,.72);
+  color:#fff;
 }
 .demo-pop__savings:focus-visible{outline:2px solid #7dffa8;outline-offset:3px}
 .demo-pop__savings-icon{
@@ -3772,7 +3779,7 @@ select.book-input{
   width:36px;
   height:36px;
   border-radius:50%;
-  background:rgba(255,255,255,.12);
+  background:rgba(255,255,255,.14);
   color:#7dffa8;
   animation:demo-pop-savings-click 1.8s ease-in-out infinite;
 }
