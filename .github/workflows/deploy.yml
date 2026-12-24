@@ -288,8 +288,10 @@ jobs:
           test -s "$RUNNER_TEMP/ledgerline-release.manifest"
           gzip -dc ledgerline-release.tar.gz | ssh "${ssh_opts[@]}" "$HOSTINGER_USERNAME@$HOSTINGER_HOST" \
             "tar -xf - -C $target_q --no-same-owner --no-same-permissions"
+          # Archive entries share one fixed timestamp, and LiteSpeed only notices a changed .htaccess or page
+          # when its timestamp moves. Touch every released file and drop stale compressed copies of pages.
           ssh "${ssh_opts[@]}" "$HOSTINGER_USERNAME@$HOSTINGER_HOST" \
-            "set -euo pipefail; target=\$(realpath -e -- $target_q); home=\$(realpath -e -- \"\$HOME\"); suffix=$suffix_q; test \"\$target\" = \"\$home\$suffix\"; test \"\$target\" = '/home/u359614291/domains/quantumledgerline.com/public_html'; cd -- \"\$target\"; sha256sum --check --status; touch -- index.html; rm -f index.html.br index.html.gz" \
+            "set -euo pipefail; target=\$(realpath -e -- $target_q); home=\$(realpath -e -- \"\$HOME\"); suffix=$suffix_q; test \"\$target\" = \"\$home\$suffix\"; test \"\$target\" = '/home/u359614291/domains/quantumledgerline.com/public_html'; cd -- \"\$target\"; manifest=\$(cat); printf '%s\n' \"\$manifest\" | sha256sum --check --status; printf '%s\n' \"\$manifest\" | cut -c67- | tr '\n' '\0' | xargs -0 touch --; printf '%s\n' \"\$manifest\" | cut -c67- | { grep '\.html$' || true; } | sed 'p;s/$/.br/;p;s/\.br$/.gz/' | { grep -E '\.(br|gz)$' || true; } | tr '\n' '\0' | xargs -0 rm -f --" \
             < "$RUNNER_TEMP/ledgerline-release.manifest"
           printf 'RELEASE_FILES_VERIFIED count=%s\n' "$(wc -l < "$RUNNER_TEMP/ledgerline-release.manifest" | tr -d ' ')"
 
