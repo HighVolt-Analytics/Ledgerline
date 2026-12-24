@@ -15,6 +15,12 @@ export const pages = [
     description: 'Watch Invoice to Pay, Invoice to Cash, Team Expenses, and Bank to Books, or click through an interactive demo.',
   },
   {
+    file: 'resources-product-features',
+    path: '/resources?tab=product-features',
+    title: 'Product features — Quantum Ledger Line',
+    description: 'Short videos on inbox capture, duplicate invoices, supporting documents, line items, and finance review.',
+  },
+  {
     file: 'products',
     path: '/products',
     title: 'Products — Quantum Ledger Line',

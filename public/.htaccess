@@ -16,6 +16,8 @@ RewriteRule ^partnership(?:/(?:signup|signin|checkout|portal(?:/(?:clients|commi
 # Pages with their own link preview (scripts/page-meta.mjs). Same app, different title, text, and image.
 RewriteCond %{QUERY_STRING} (^|&)tab=videos(&|$)
 RewriteRule ^resources/?$ /pages/resources-videos.html [L]
+RewriteCond %{QUERY_STRING} (^|&)tab=product-features(&|$)
+RewriteRule ^resources/?$ /pages/resources-product-features.html [L]
 RewriteRule ^videos/?$ /pages/resources-videos.html [L]
 RewriteRule ^(resources|products|book-demo|interactive-tour)/?$ /pages/$1.html [L]
 RewriteRule ^industries/(spectra|pactify)/?$ /pages/industries-$1.html [L]

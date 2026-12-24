@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, CirclePlay } from 'lucide-react';
+import { ArrowRight, BookOpen, CirclePlay, Sparkles } from 'lucide-react';
 import Header from '../components/layout/Header';
+import FeatureVideos from '../components/sections/FeatureVideos';
 import VideoLibrary from '../components/sections/VideoLibrary';
 import Logo from '../components/ui/Logo';
 import { pactifyCaseStudy } from '../data/pactifyCaseStudy';
@@ -35,17 +36,19 @@ const caseStudies = [
 const TABS = [
   { id: 'case-studies', label: 'Case studies', Icon: BookOpen },
   { id: 'videos', label: 'Videos', Icon: CirclePlay },
+  { id: 'product-features', label: 'Product features', Icon: Sparkles },
 ];
 
 export default function ResourcesPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'videos' ? 'videos' : 'case-studies';
-  const openTab = (id) => setParams(id === 'videos' ? { tab: id } : {}, { replace: true });
+  const tab = TABS.find((item) => item.id === params.get('tab'))?.id ?? 'case-studies';
+  const openTab = (id) => setParams(id === 'case-studies' ? {} : { tab: id }, { replace: true });
 
   const onTabKeyDown = (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const next = TABS.find((item) => item.id !== tab).id;
+    const step = event.key === 'ArrowRight' ? 1 : TABS.length - 1;
+    const next = TABS[(TABS.findIndex((item) => item.id === tab) + step) % TABS.length].id;
     openTab(next);
     document.getElementById(`tab-${next}`)?.focus();
   };
@@ -96,6 +99,8 @@ export default function ResourcesPage() {
         <div id="resources-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
           {tab === 'videos' ? (
             <VideoLibrary />
+          ) : tab === 'product-features' ? (
+            <FeatureVideos />
           ) : (
               <section aria-labelledby="case-studies-heading">
                 <div className="mb-5 flex items-end justify-between gap-4">
