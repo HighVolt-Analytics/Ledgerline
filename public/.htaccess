@@ -13,6 +13,13 @@ RewriteRule ^partners(?:/index\.html|/)?$ /partnership [R=302,L]
 
 RewriteRule ^partnership(?:/(?:signup|signin|checkout|portal(?:/(?:clients|commissions|payouts|share|settings))?))?/?$ /partners/index.html [L]
 
+# Pages with their own link preview (scripts/page-meta.mjs). Same app, different title, text, and image.
+RewriteCond %{QUERY_STRING} (^|&)tab=videos(&|$)
+RewriteRule ^resources/?$ /pages/resources-videos.html [L]
+RewriteRule ^videos/?$ /pages/resources-videos.html [L]
+RewriteRule ^(resources|products|book-demo|interactive-tour)/?$ /pages/$1.html [L]
+RewriteRule ^industries/(spectra|pactify)/?$ /pages/industries-$1.html [L]
+
 # Keep the built entry point, assets, deployment marker, and any real directories
 # on the normal filesystem path. React Router handles only non-file routes.
 RewriteRule ^index\.html$ - [L]

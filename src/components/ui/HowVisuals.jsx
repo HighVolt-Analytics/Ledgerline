@@ -126,7 +126,7 @@ function Magnifier({ cx = 78, cy = 42, label }) {
           fill="#2563EB"
           fontSize="13"
           fontWeight="800"
-          fontFamily="Inter,system-ui,sans-serif"
+          fontFamily="DM Sans,system-ui,sans-serif"
         >
           {label}
         </text>
@@ -223,7 +223,7 @@ function Coin({ cx, cy, r = 16 }) {
         fill="#7C4A03"
         fontSize="16"
         fontWeight="800"
-        fontFamily="Inter,system-ui,sans-serif"
+        fontFamily="DM Sans,system-ui,sans-serif"
       >
         $
       </text>
@@ -243,7 +243,7 @@ function Tag({ x, y, w, fill, label }) {
         fill="#fff"
         fontSize="8"
         fontWeight="700"
-        fontFamily="Inter,system-ui,sans-serif"
+        fontFamily="DM Sans,system-ui,sans-serif"
       >
         {label}
       </text>
@@ -393,7 +393,7 @@ const visuals = {
         fill="#fff"
         fontSize="8"
         fontWeight="800"
-        fontFamily="Inter,system-ui,sans-serif"
+        fontFamily="DM Sans,system-ui,sans-serif"
       >
         INVOICE
       </text>

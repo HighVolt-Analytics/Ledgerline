@@ -6,17 +6,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find your opportunities — Quantum LedgerLine</title>
 <meta name="description" content="Estimate the time, cost and capacity LedgerLine could return to your finance team.">
-<link rel="icon" href="logo.png">
+<link rel="canonical" href="https://quantumledgerline.com/opportunity-calculator/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quantum Ledger Line">
+<meta property="og:title" content="Find your opportunities — Quantum LedgerLine">
+<meta property="og:description" content="Estimate the time, cost and capacity LedgerLine could return to your finance team.">
+<meta property="og:url" content="https://quantumledgerline.com/opportunity-calculator/index.html">
+<meta property="og:image" content="https://quantumledgerline.com/share/page-opportunity-calculator.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Find your opportunities — Quantum LedgerLine">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/ledgerlink-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#070e13; --surface:#0b161c; --surface-2:#0f1d24; --line:#1b2a31; --line-2:#24363e;
   --text:#eaf2f4; --muted:#a7b6bc; --faint:#6f8088;
   --accent:#2fd4b5; --accent-ink:#04161c; --accent-soft:rgba(47,212,181,.12);
-  --amber:#f2b84b; --radius:18px; --radius-sm:12px;
+  --amber:#2fd4b5; --radius:18px; --radius-sm:12px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
@@ -103,7 +118,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .reduction{margin-top:14px;font-size:13.5px;color:var(--muted)}
 .reduction b{color:var(--accent);font-weight:600}
 .note{margin-top:22px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;display:none}
-.note.warn{display:block;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.3);color:#f5d28f}
+.note.warn{display:block;background:rgba(47,212,181,.06);border:1px solid var(--line-2);color:var(--text)}
 .note.ok{display:block;background:rgba(47,212,181,.08);border:1px solid rgba(47,212,181,.28);color:#b7f3e6}
 .scen-table{margin-top:14px;overflow-x:auto}
 .scen-table table{width:100%;border-collapse:collapse;min-width:640px}
@@ -111,7 +126,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .scen-table thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
 .scen-table td,.scen-table thead th:not(:first-child){text-align:right;white-space:nowrap}
 .scen-table .on{color:var(--accent)}
-.scen-table td.neg,.scen-table .neg{color:#f2b84b}
+.scen-table td.neg,.scen-table .neg{color:var(--muted)}
 .sens-note{margin-top:12px;color:var(--muted);font-size:14px}
 .model-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .model-grid .scen-table table{min-width:0}
@@ -199,6 +214,7 @@ form.lead{display:grid;gap:12px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .fine{font-size:12.5px;color:var(--faint);margin-top:4px}
+.assessment-success[hidden],form.lead[hidden]{display:none!important}
 .err{font-size:13px;color:#f5a39a;min-height:18px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#13252c;border:1px solid var(--line-2);color:var(--text);padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:50}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -255,6 +271,20 @@ footer a:hover{color:var(--text)}
   .numbox{min-width:120px}
   header .btn{height:36px;padding:0 14px;font-size:13px}
 }
+@media (max-width:640px){
+  .result .kpi b{font-size:clamp(18px,5.6vw,22px);white-space:nowrap}
+  header .btn,header .brand{white-space:nowrap}
+  .result .result-cta .btn{flex:1 1 100%;justify-content:center;text-align:center}
+  .numbox input,form.lead input{font-size:16px}
+  input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px}
+}
+@media (max-width:360px){
+  header .wrap{padding:0 12px}
+  header .brand{font-size:13px;gap:6px}
+  header .brand img{height:19px}
+  header .btn{padding:0 11px;font-size:12.5px}
+}
 @media print{
   header,.result-cta,form.lead,.wait-tabs,.toast{display:none!important}
   body{background:#fff;color:#111}
@@ -265,8 +295,8 @@ footer a:hover{color:var(--text)}
 
 <header>
   <div class="wrap">
-    <a class="brand" href="https://www.quantumledgerline.com/" target="_top"><img src="logo.png" alt="">Quantum LedgerLine</a>
-    <a class="btn btn-primary" href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>
+    <a class="brand" href="/" target="_top"><img src="/ledgerlink-logo.png" alt="Ledgerline">Quantum LedgerLine</a>
+    <a class="btn btn-primary" href="/book-demo?calendar=1">Book a call</a>
   </div>
 </header>
 
@@ -592,13 +622,13 @@ footer a:hover{color:var(--text)}
             <button class="btn btn-primary btn-lg" id="assessment-submit" type="submit">Request my proof of concept</button>
             <button class="btn btn-ghost btn-lg" type="button" id="copy">Copy my results</button>
           </div>
-          <p class="fine">We will email your assessment and the LedgerLine team will contact you. Prefer to talk? <a href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>.</p>
+          <p class="fine">We will email your assessment and the LedgerLine team will contact you. Prefer to talk? <a href="/book-demo?calendar=1">Book a call</a>.</p>
         </form>
         <div class="card assessment-success" id="assessment-success" role="status" aria-live="polite" hidden>
           <span class="eyebrow">Request received</span>
           <h3>Your assessment is being prepared.</h3>
           <p>We’ll email it to you after processing and the LedgerLine team will follow up. The request has been accepted; this does not confirm email delivery.</p>
-          <a class="btn btn-ghost" href="https://www.quantumledgerline.com/book-demo" target="_blank" rel="noopener">Book a call</a>
+          <a class="btn btn-ghost" href="/book-demo?calendar=1">Book a call</a>
         </div>
       </div>
     </div>
@@ -629,7 +659,7 @@ footer a:hover{color:var(--text)}
 <footer>
   <div class="wrap">
     <span>© High Volt Analytics · Quantum LedgerLine</span>
-    <span><a href="mailto:sales@highvolt.tech">sales@highvolt.tech</a> · <a href="https://www.quantumledgerline.com/" target="_top">quantumledgerline.com</a></span>
+    <span><a href="mailto:sales@highvolt.tech">sales@highvolt.tech</a> · <a href="/" target="_top">Home</a></span>
   </div>
 </footer>
 

@@ -55,7 +55,17 @@ export default function ProductsPage() {
             return (
               <li key={product.slug} data-share={product.slug} data-share-label={product.label}>
                 <Link
-                  to={{ pathname: '/', search: `?product=${product.slug}`, hash: 'product' }}
+                  to={{
+                    pathname: '/',
+                    hash:
+                      {
+                        'invoice-to-pay': 'invoice-to-pay',
+                        'invoice-to-cash': 'invoice-to-cash',
+                        'team-expenses': 'team-expenses',
+                        'document-approval': 'controls',
+                        'bank-to-books': 'bank-to-books',
+                      }[product.slug] || 'product',
+                  }}
                   className="flex items-center gap-4 rounded-2xl border border-border bg-card/60 p-3 hover-elevate sm:p-4"
                 >
                   <img

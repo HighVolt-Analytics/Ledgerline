@@ -1,5 +1,5 @@
 import React, { useRef, useMemo, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import DottedMap from 'dotted-map';
 
 const STATIC_MAP = new DottedMap({ height: 100, grid: 'diagonal' });
@@ -10,6 +10,7 @@ export function WorldMap({
   showLabels = true,
   animationDuration = 2,
   loop = true,
+  className = 'aspect-[1.5/1] min-h-[350px] md:aspect-[2/1]',
 }) {
   const svgRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -21,27 +22,13 @@ export function WorldMap({
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const svgMap = useMemo(
-    () =>
-      STATIC_MAP.getSVG({
-        radius: 0.22,
-        color: '#FFFFFF40',
-        shape: 'circle',
-        backgroundColor: 'transparent',
-      }),
-    [],
-  );
+  const reduceMotion = useReducedMotion();
 
-  const svgMapMobile = useMemo(
-    () =>
-      STATIC_MAP.getSVG({
-        radius: 0.22,
-        color: '#FB923C80',
-        shape: 'circle',
-        backgroundColor: 'transparent',
-      }),
-    [],
-  );
+  // The dots are a mask, so the gradient behind them gives the map its colour.
+  const mapMask = useMemo(() => {
+    const svg = STATIC_MAP.getSVG({ radius: 0.26, color: '#000', shape: 'circle', backgroundColor: 'transparent' });
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / contain no-repeat`;
+  }, []);
 
   const projectPoint = (lat, lng) => {
     const x = (lng + 180) * (800 / 360);
@@ -73,7 +60,9 @@ export function WorldMap({
           ? { x: point.x + 8, y: point.y - 32, align: 'justify-start', width: 100, height: 30 }
           : { x: point.x + 10, y: point.y - 28, align: 'justify-start', width: 92, height: 26 };
       case 'australia':
-        return { x: point.x - 120, y: point.y - (isMobile ? 3 : 80), align: 'justify-center' };
+        return isMobile
+          ? { x: point.x - 134, y: point.y - 12, align: 'justify-end', width: 124, height: 30 }
+          : { x: point.x - 96, y: point.y - 10, align: 'justify-end', width: 86, height: 26 };
       case 'canada':
         return isMobile
           ? { x: point.x - 56, y: point.y + 8, align: 'justify-center', width: 112, height: 30 }
@@ -98,17 +87,32 @@ export function WorldMap({
 
   // foreignObject CSS px = SVG user units. Bump mobile type so it stays ~11–12px on screen.
   const labelClass = isMobile
-    ? 'rounded border border-white/25 bg-black/95 px-2.5 py-1.5 text-[22px] font-bold leading-none text-white'
-    : 'rounded border border-white/20 bg-black/90 px-2 py-1 text-xs font-bold text-white backdrop-blur-md';
+    ? 'rounded-full border border-[#d5e2f5] bg-white px-2.5 py-1.5 text-[22px] font-semibold leading-none text-[#102029] shadow-[0_3px_10px_rgba(47,90,170,0.16)]'
+    : 'rounded-full border border-[#d5e2f5] bg-white px-2.5 py-1 text-[11px] leading-none font-semibold text-[#102029] shadow-[0_3px_10px_rgba(47,90,170,0.16)]';
 
   return (
-    <div className="relative aspect-[1.5/1] min-h-[350px] w-full overflow-hidden rounded-lg bg-black/40 font-sans will-change-transform md:aspect-[2/1] md:bg-transparent">
-      <img
-        src={`data:image/svg+xml;utf8,${encodeURIComponent(isMobile ? svgMapMobile : svgMap)}`}
-        className="pointer-events-none h-full w-full select-none object-contain opacity-60 transition-opacity duration-500"
-        alt="world map"
-        draggable={false}
-      />
+    <div className={`relative w-full overflow-hidden rounded-lg bg-transparent font-sans will-change-transform ${className}`}>
+      {/* Sharp dots on top, blurred dots towards the bottom. */}
+      <div role="img" aria-label="World map of our locations" className="pointer-events-none absolute inset-0">
+        {[
+          { blur: 'none', fade: 'linear-gradient(180deg, #000 66%, transparent 80%)' },
+          { blur: 'blur(5px)', fade: 'linear-gradient(180deg, transparent 66%, #000 80%)' },
+        ].map(({ blur, fade }) => (
+          <div key={blur} className="absolute inset-0" style={{ WebkitMask: fade, mask: fade }}>
+            <div className="absolute inset-0" style={{ filter: blur }}>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: 'linear-gradient(100deg, #22b8cf 4%, #2f7de1 34%, #6d5df0 66%, #c05fd6 96%)',
+                  opacity: 0.62,
+                  WebkitMask: mapMask,
+                  mask: mapMask,
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
 
       <svg
         ref={svgRef}
@@ -118,19 +122,72 @@ export function WorldMap({
       >
         <defs>
           <linearGradient id="qll-path-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="white" stopOpacity="0" />
-            <stop offset="4%" stopColor={lineColor} stopOpacity="1" />
-            <stop offset="100%" stopColor={lineColor} stopOpacity="1" />
+            <stop offset="0%" stopColor="#22b8cf" />
+            <stop offset="50%" stopColor={lineColor} />
+            <stop offset="100%" stopColor="#7c5cf0" />
           </linearGradient>
-
-          <filter id="qll-map-glow">
-            <feGaussianBlur stdDeviation="1" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
+
+        {dots.map((dot, i) => {
+          const startPoint = projectPoint(dot.start.lat, dot.start.lng);
+          const endPoint = projectPoint(dot.end.lat, dot.end.lng);
+          const startTime = (i * staggerDelay) / fullCycleDuration;
+          const endTime = (i * staggerDelay + animationDuration) / fullCycleDuration;
+          const resetTime = totalAnimationTime / fullCycleDuration;
+
+          const d = createCurvedPath(startPoint, endPoint);
+
+          return (
+            <React.Fragment key={`path-${i}`}>
+            <path d={d} fill="none" stroke={lineColor} strokeOpacity="0.28" strokeWidth="1.2" strokeDasharray="3 4" />
+            <motion.path
+              d={d}
+              fill="none"
+              stroke="url(#qll-path-gradient)"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              initial={{ pathLength: reduceMotion ? 1 : 0 }}
+              animate={loop && !reduceMotion ? { pathLength: [0, 0, 1, 1, 0] } : { pathLength: 1 }}
+              transition={
+                loop && !reduceMotion
+                  ? {
+                      duration: fullCycleDuration,
+                      times: [0, startTime, endTime, resetTime, 1],
+                      ease: 'easeInOut',
+                      repeat: Infinity,
+                    }
+                  : {
+                      duration: animationDuration,
+                      delay: i * staggerDelay,
+                      ease: 'easeInOut',
+                    }
+              }
+            />
+            </React.Fragment>
+          );
+        })}
+
+        {dots.map((dot, i) => {
+          const startPoint = projectPoint(dot.start.lat, dot.start.lng);
+          const endPoint = projectPoint(dot.end.lat, dot.end.lng);
+
+          return (
+            <React.Fragment key={`points-${i}`}>
+              {(i === 0 ? [startPoint, endPoint] : [endPoint]).map((point) => (
+                <g key={`${point.x}-${point.y}`}>
+                  <circle cx={point.x} cy={point.y} r="8" fill={lineColor} fillOpacity="0.16" />
+                  {!reduceMotion && (
+                    <circle cx={point.x} cy={point.y} r="5" fill="none" stroke={lineColor} strokeWidth="1.2">
+                      <animate attributeName="r" values="5;18" dur="2.6s" begin={`${i * 0.4}s`} repeatCount="indefinite" />
+                      <animate attributeName="opacity" values="0.7;0" dur="2.6s" begin={`${i * 0.4}s`} repeatCount="indefinite" />
+                    </circle>
+                  )}
+                  <circle cx={point.x} cy={point.y} r="4.5" fill={lineColor} stroke="#fff" strokeWidth="1.8" />
+                </g>
+              ))}
+            </React.Fragment>
+          );
+        })}
 
         {showLabels &&
           dots.map((dot, i) => {
@@ -176,68 +233,6 @@ export function WorldMap({
 
             return labels;
           })}
-
-        {dots.map((dot, i) => {
-          const startPoint = projectPoint(dot.start.lat, dot.start.lng);
-          const endPoint = projectPoint(dot.end.lat, dot.end.lng);
-          const startTime = (i * staggerDelay) / fullCycleDuration;
-          const endTime = (i * staggerDelay + animationDuration) / fullCycleDuration;
-          const resetTime = totalAnimationTime / fullCycleDuration;
-
-          return (
-            <motion.path
-              key={`path-${i}`}
-              d={createCurvedPath(startPoint, endPoint)}
-              fill="none"
-              stroke="url(#qll-path-gradient)"
-              strokeWidth="1.5"
-              initial={{ pathLength: 0 }}
-              animate={loop ? { pathLength: [0, 0, 1, 1, 0] } : { pathLength: 1 }}
-              transition={
-                loop
-                  ? {
-                      duration: fullCycleDuration,
-                      times: [0, startTime, endTime, resetTime, 1],
-                      ease: 'easeInOut',
-                      repeat: Infinity,
-                    }
-                  : {
-                      duration: animationDuration,
-                      delay: i * staggerDelay,
-                      ease: 'easeInOut',
-                    }
-              }
-            />
-          );
-        })}
-
-        {dots.map((dot, i) => {
-          const startPoint = projectPoint(dot.start.lat, dot.start.lng);
-          const endPoint = projectPoint(dot.end.lat, dot.end.lng);
-
-          return (
-            <React.Fragment key={`points-${i}`}>
-              <motion.circle
-                cx={startPoint.x}
-                cy={startPoint.y}
-                r="3.5"
-                fill={lineColor}
-                filter="url(#qll-map-glow)"
-                whileHover={{ scale: 1.5 }}
-                className="cursor-pointer"
-              />
-              <motion.circle
-                cx={endPoint.x}
-                cy={endPoint.y}
-                r="3.5"
-                fill={lineColor}
-                filter="url(#qll-map-glow)"
-                whileHover={{ scale: 1.5 }}
-                className="cursor-pointer"
-              />
-            </React.Fragment>
-          );
-        })}
       </svg>
     </div>
   );

@@ -15,17 +15,28 @@ function jumpToTop() {
   document.body.scrollTop = 0;
 }
 
-function StorySection({ section, index }) {
+/** The stories are written one sentence per line; join them into readable paragraphs. */
+function joinSentences(lines = []) {
+  const blocks = [];
+  for (const line of lines) {
+    const last = blocks.length - 1;
+    if (last >= 0 && blocks[last].length < 240) blocks[last] += ` ${line}`;
+    else blocks.push(line);
+  }
+  return blocks;
+}
+
+function StorySection({ section, index, continued }) {
   const slug = `${section.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${index + 1}`;
   return (
     <section
-      className="story-row"
+      className={continued ? 'story-row is-continued' : 'story-row'}
       data-share={slug}
       data-share-label={section.label}
     >
-      <p className="story-row__label">{section.label}</p>
+      {continued ? null : <h2 className="story-row__label">{section.label}</h2>}
       <div className="story-row__content">
-        {section.paragraphs?.map((paragraph) => (
+        {joinSentences(section.paragraphs).map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
         {section.bullets?.length ? (
@@ -110,11 +121,16 @@ export default function CaseStudyPage({ study }) {
           </section>
 
           {study.storySections.map((section, index) => (
-            <StorySection key={`${section.label}-${index}`} section={section} index={index} />
+            <StorySection
+              key={`${section.label}-${index}`}
+              section={section}
+              index={index}
+              continued={section.label === study.storySections[index - 1]?.label}
+            />
           ))}
 
           <section className="story-row" data-share={`about-${study.slug}`} data-share-label={`About ${study.company}`}>
-            <p className="story-row__label">About {study.company}</p>
+            <h2 className="story-row__label">About {study.company}</h2>
             <div className="story-row__content">
               <p>{study.about}</p>
             </div>
