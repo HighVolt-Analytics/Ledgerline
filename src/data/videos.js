@@ -59,6 +59,44 @@ export const videos = [
   },
 ];
 
+/** YouTube answers to common product questions, shown in the Resources "Product features" tab. */
+export const featureVideos = [
+  {
+    slug: 'how-ledgerline-is-different',
+    title: 'How is LedgerLine different?',
+    info: 'Connect several employee inboxes. Invoices are captured without anyone forwarding them.',
+    id: 'lmuBo0HMIBA',
+  },
+  {
+    slug: 'duplicate-invoices',
+    title: 'Can LedgerLine detect duplicate invoices across multiple inboxes?',
+    info: 'The first copy is processed. Later copies are flagged and stopped, whichever channel they come from.',
+    id: 'luwh981ETts',
+  },
+  {
+    slug: 'supporting-documents',
+    title: 'Can LedgerLine process supporting documents beyond invoices?',
+    info: 'Related files are grouped by a common reference number and stored together in the vault.',
+    id: '1OsJOfH5Xw8',
+  },
+  {
+    slug: 'invoice-line-items',
+    title: 'How does LedgerLine extract and process invoice line items?',
+    info: 'Description, quantity, and unit price are captured for each line, reviewed, then posted.',
+    id: 'bpsbDJRLdBQ',
+  },
+  {
+    slug: 'finance-review',
+    title: 'How does LedgerLine flag invoices that need finance team review?',
+    info: 'Missing or incorrect details can be edited, and nothing is posted without human approval.',
+    id: 'z708tFRTyiw',
+  },
+].map(({ id, ...video }) => ({
+  ...video,
+  embed: `https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1`,
+  image: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+}));
+
 export const homeVideos = videos.filter((video) => video.feature);
 
 export const interactiveDemos = [

@@ -3307,6 +3307,28 @@
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
+@media (max-width: 480px) {
+  .fh-res-tabs {
+    gap: 18px;
+  }
+
+  .fh-res-tabs button {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .fh-res-tabs button svg {
+    display: none;
+  }
+}
+
+/* YouTube thumbnails carry text to the edges, so show the whole 16:9 frame. */
+.fh-library.is-features .fh-video-thumb,
+.fh-library.is-features .fh-video-thumb img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
 .fh-res-tabs button:hover {
   color: #041319;
   border-bottom-color: #c5ced3;
