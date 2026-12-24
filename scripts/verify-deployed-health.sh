@@ -229,12 +229,22 @@ check_shell_route() {
   local stage="$1" path="$2" expected_file="$index_file"
   # Pages with their own link preview are served from pages/; older releases have none.
   if [[ -n "${3:-}" && -s "$release_root/pages/$3.html" ]]; then expected_file="$release_root/pages/$3.html"; fi
-  request "$stage" "$path" "ledgerline_probe=${probe_id}" || fail "$stage" "$last_category"
-  grep -Fq '<div id="root"></div>' "$body_file" || fail "$stage" content_mismatch
-  local expected_hash actual_hash
+  local expected_hash actual_hash attempt category=''
   expected_hash="$(sha256sum -- "$expected_file" | cut -d ' ' -f1)"
-  actual_hash="$(sha256sum -- "$body_file" | cut -d ' ' -f1)"
-  [[ "$actual_hash" == "$expected_hash" ]] || fail "$stage" release_hash_mismatch
+  # The server can take a few seconds to pick up a new .htaccess. Poll only for stale
+  # content; request errors and unsafe redirects still fail at once, and the match stays exact.
+  for ((attempt = 1; attempt <= marker_retries; attempt++)); do
+    request "$stage" "$path" "ledgerline_probe=${probe_id}-${attempt}" || fail "$stage" "$last_category"
+    if ! grep -Fq '<div id="root"></div>' "$body_file"; then
+      category=content_mismatch
+    else
+      actual_hash="$(sha256sum -- "$body_file" | cut -d ' ' -f1)"
+      if [[ "$actual_hash" == "$expected_hash" ]]; then category=''; break; fi
+      category=release_hash_mismatch
+    fi
+    if ((attempt < marker_retries && marker_interval > 0)); then sleep "$marker_interval"; fi
+  done
+  [[ -z "$category" ]] || fail "$stage" "$category"
   printf 'HEALTH_OK stage=%s\n' "$stage"
 }
 
