@@ -226,11 +226,13 @@ diagnose_public_marker_failure() {
 }
 
 check_shell_route() {
-  local stage="$1" path="$2"
+  local stage="$1" path="$2" expected_file="$index_file"
+  # Pages with their own link preview are served from pages/; older releases have none.
+  if [[ -n "${3:-}" && -s "$release_root/pages/$3.html" ]]; then expected_file="$release_root/pages/$3.html"; fi
   request "$stage" "$path" "ledgerline_probe=${probe_id}" || fail "$stage" "$last_category"
   grep -Fq '<div id="root"></div>' "$body_file" || fail "$stage" content_mismatch
   local expected_hash actual_hash
-  expected_hash="$(sha256sum -- "$index_file" | cut -d ' ' -f1)"
+  expected_hash="$(sha256sum -- "$expected_file" | cut -d ' ' -f1)"
   actual_hash="$(sha256sum -- "$body_file" | cut -d ' ' -f1)"
   [[ "$actual_hash" == "$expected_hash" ]] || fail "$stage" release_hash_mismatch
   printf 'HEALTH_OK stage=%s\n' "$stage"
@@ -276,9 +278,9 @@ else
   marker_status=matched
 fi
 
-check_shell_route spa_interactive_tour /interactive-tour
-check_shell_route spa_resources /resources
-check_shell_route marketing_spectra /industries/spectra
+check_shell_route spa_interactive_tour /interactive-tour interactive-tour
+check_shell_route spa_resources /resources resources
+check_shell_route marketing_spectra /industries/spectra industries-spectra
 
 request robots /robots.txt "ledgerline_probe=${probe_id}" || fail robots "$last_category"
 grep -Fq 'User-agent:' "$body_file" || fail robots content_mismatch

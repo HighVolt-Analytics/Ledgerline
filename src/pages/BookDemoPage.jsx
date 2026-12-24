@@ -35,7 +35,8 @@ import '../qll.css';
 const API_BASE = import.meta.env.DEV
   ? '/booking-api'
   : 'https://func-qvm-bookdemo-prod-aue.azurewebsites.net';
-const V2_API_BASE = String(import.meta.env.VITE_BOOKING_V2_API_BASE || '').trim();
+const V2_API_BASE =
+  String(import.meta.env.VITE_BOOKING_V2_API_BASE || '').trim() || (import.meta.env.DEV ? window.location.origin : '');
 const SITE_KEY = String(import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const V2_ON = isBookingV2Enabled();
@@ -394,6 +395,11 @@ export default function BookDemoPage() {
   }
 
   async function loadTimes(nextValues = values) {
+    // The v2 service offers times per market, so it needs the country first.
+    if (V2_ON && !nextValues.country) {
+      setStatus('Select your country to see available times.');
+      return false;
+    }
     setBusy(true);
     setBusyLabel('Loading times…');
     const country = countryNameForApi(nextValues.country, COUNTRIES) || nextValues.country;
@@ -863,7 +869,7 @@ export default function BookDemoPage() {
                     <a className="book-link" href={MAILTO}>{CONTACT}</a> with your reference. To change the time, reply to the invitation.
                   </p>
                   <div className="book-actions">
-                    <Link className="btn btn-ghost" to="/interactive-tour">Explore the interactive tour</Link>
+                    <Link className="btn btn-ghost" to={tourPath}>Explore the interactive tour</Link>
                     <Link className="btn btn-ghost" to="/">Back to home</Link>
                   </div>
                 </div>

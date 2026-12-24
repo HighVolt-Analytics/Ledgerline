@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageHtml, pages } from './scripts/page-meta.mjs';
 import { phpBin, phpSqliteArgs } from './scripts/php-cli.mjs';
 
 const PARTNERSHIP = /^\/partnership(?:\/(?:signup|signin|checkout|portal(?:\/(?:clients|commissions|payouts|share|settings))?))?\/?$/;
@@ -169,8 +170,21 @@ function partnerAssetVersions() {
   };
 }
 
+/** Write dist/pages/<page>.html with that page's own link preview; .htaccess serves them at the real addresses. */
+function pagePreviews() {
+  return {
+    name: 'page-previews',
+    apply: 'build',
+    writeBundle({ dir }) {
+      const indexHtml = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+      fs.mkdirSync(path.join(dir, 'pages'), { recursive: true });
+      for (const page of pages) fs.writeFileSync(path.join(dir, 'pages', `${page.file}.html`), pageHtml(indexHtml, page));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [partnershipRoutes(), react(), partnerAssetVersions()],
+  plugins: [partnershipRoutes(), react(), partnerAssetVersions(), pagePreviews()],
   server: {
     proxy: {
       '/booking-api': {

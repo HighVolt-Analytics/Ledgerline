@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Logo from '../ui/Logo';
-import { navLinks, productNav, externalLinks, tourPath, partnershipPath, productsPath } from '../../data/navigation';
+import { navLinks, externalLinks, partnershipPath } from '../../data/navigation';
+import { industries } from '../../data/industries';
 import { scrollToSection } from '../../utils/scroll';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [productOpen, setProductOpen] = useState(false);
-  const productMenuRef = useRef(null);
+  const [industriesOpen, setIndustriesOpen] = useState(false);
+  const industriesMenuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
@@ -23,6 +24,7 @@ export default function Header() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
+    setIndustriesOpen(false);
     return () => {
       document.body.style.overflow = '';
     };
@@ -30,16 +32,17 @@ export default function Header() {
 
   useEffect(() => {
     setMenuOpen(false);
-    setProductOpen(false);
+    setIndustriesOpen(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    if (!productOpen) return undefined;
+    // The mobile menu has its own Industries toggle, outside the desktop dropdown.
+    if (!industriesOpen || menuOpen) return undefined;
     const onPointerDown = (event) => {
-      if (!productMenuRef.current?.contains(event.target)) setProductOpen(false);
+      if (!industriesMenuRef.current?.contains(event.target)) setIndustriesOpen(false);
     };
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setProductOpen(false);
+      if (event.key === 'Escape') setIndustriesOpen(false);
     };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -47,7 +50,7 @@ export default function Header() {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [productOpen]);
+  }, [industriesOpen, menuOpen]);
 
   useEffect(() => {
     if (!isHome) return;
@@ -71,7 +74,7 @@ export default function Header() {
 
   const goToSection = (id) => {
     setMenuOpen(false);
-    setProductOpen(false);
+    setIndustriesOpen(false);
     if (isHome) {
       scrollToSection(id);
       return;
@@ -79,128 +82,118 @@ export default function Header() {
     navigate(`/#${id}`);
   };
 
-  const goToProduct = (slug) => {
-    setMenuOpen(false);
-    setProductOpen(false);
-    navigate({ pathname: '/', search: `?product=${slug}`, hash: 'product' });
-    if (isHome) window.setTimeout(() => scrollToSection('product'), 80);
-  };
-
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4 lg:px-6">
-      <div
-        className={`mx-auto w-full max-w-[1480px] overflow-visible rounded-2xl border transition-all duration-300 ${
-          scrolled
-            ? 'border-border bg-background/90 shadow-lg backdrop-blur-xl'
-            : 'border-border/70 bg-card/75 shadow-md backdrop-blur-md'
-        }`}
-      >
-        <nav className="flex h-14 min-w-0 items-center justify-between gap-3 px-3 sm:h-[3.75rem] sm:gap-4 sm:px-6">
+    <header className={`fixed inset-x-0 top-0 z-50 bg-white ${scrolled ? 'border-b border-black/10' : ''}`}>
+      <nav className="mx-auto flex h-16 w-full max-w-none items-center gap-3 pl-4 pr-5 sm:pl-5 sm:pr-6">
+        <button
+          type="button"
+          onClick={goHome}
+          className="inline-flex min-w-0 shrink-0 items-center gap-1.5"
+          aria-label="Quantum Ledger Line home"
+        >
+          <Logo className="h-6 w-auto shrink-0" />
+          <span className="brand-wordmark brand-wordmark-nav max-sm:hidden">Quantum Ledger Line</span>
+        </button>
+
+        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 xl:flex 2xl:gap-1">
+          {navLinks.map((link, i) =>
+            link.menu === 'industries' ? (
+              <div key={`${link.label}-${i}`} className="relative" ref={industriesMenuRef}>
+                <button
+                  type="button"
+                  aria-expanded={industriesOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setIndustriesOpen((open) => !open)}
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-2 text-[12px] 2xl:px-2.5 font-medium text-[#1c1c1c] transition-colors hover:text-black"
+                >
+                  {link.label}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${industriesOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {industriesOpen ? (
+                  <div
+                    role="menu"
+                    className="absolute left-0 top-full z-50 mt-3 min-w-[220px] rounded-xl border border-black/10 bg-white py-1.5 shadow-lg"
+                  >
+                    {industries.map(({ name, slug, client, href }) => (
+                      <Link
+                        key={slug}
+                        role="menuitem"
+                        to={href || `/#industry-${slug}`}
+                        onClick={() => setIndustriesOpen(false)}
+                        className="block px-4 py-2 hover:bg-black/[0.04]"
+                      >
+                        <span className="block text-sm text-[#1c1c1c]">{name}</span>
+                        <span className="block text-xs text-[#6b6b6b]">
+                          {client}
+                          {href ? ' story' : ''}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : link.href ? (
+              <a
+                key={`${link.label}-${i}`}
+                href={link.href}
+                className={`whitespace-nowrap rounded-md px-2 py-2 text-[12px] 2xl:px-2.5 font-medium transition-colors hover:text-black ${
+                  location.pathname === link.href ? 'text-black' : 'text-[#1c1c1c]'
+                }`}
+              >
+                {link.label}
+              </a>
+            ) : link.path ? (
+              <Link
+                key={`${link.label}-${i}`}
+                to={link.path}
+                className={`whitespace-nowrap rounded-md px-2 py-2 text-[12px] 2xl:px-2.5 font-medium transition-colors hover:text-black ${
+                  location.pathname === link.path ? 'text-black' : 'text-[#1c1c1c]'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ) : (
+              <button
+                key={`${link.label}-${i}`}
+                type="button"
+                onClick={() => goToSection(link.id)}
+                className="whitespace-nowrap rounded-md px-2 py-2 text-[12px] 2xl:px-2.5 font-medium text-[#1c1c1c] transition-colors hover:text-black"
+              >
+                {link.label}
+              </button>
+            )
+          )}
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <a
+            href={externalLinks.signin}
+            className="hidden rounded-lg border border-[#e7e7e7] bg-white px-3.5 py-2 text-[12px] font-medium text-[#1c1c1c] sm:inline-flex"
+          >
+            Sign in
+          </a>
+          <span className="partner-cta-wrap partner-cta-wrap--nav partner-cta-wrap--desktop">
+            <a
+              href={partnershipPath}
+              className={`partner-cta partner-cta--nav${onPartnership ? ' is-active' : ''}`}
+              aria-current={onPartnership ? 'page' : undefined}
+            >
+              <span>Join Partnership</span>
+            </a>
+          </span>
           <button
             type="button"
-            onClick={goHome}
-            className="hover-elevate inline-flex min-w-0 shrink items-center gap-2 rounded-md px-1"
-            aria-label="Quantum Ledger Line home"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Toggle menu"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e7e7] text-[#1c1c1c] xl:hidden"
           >
-            <Logo className="h-7 w-auto shrink-0 sm:h-8" />
-            <span className="brand-wordmark max-sm:hidden">Quantum Ledger Line</span>
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-
-          <div className="hidden items-center gap-3 xl:flex xl:gap-4 2xl:gap-6">
-            {navLinks.map((link, i) =>
-              link.menu === 'products' ? (
-                <div key={`${link.label}-${i}`} className="relative" ref={productMenuRef}>
-                  <button
-                    type="button"
-                    aria-expanded={productOpen}
-                    aria-haspopup="menu"
-                    onClick={() => setProductOpen((open) => !open)}
-                    className="group relative inline-flex items-center gap-1 whitespace-nowrap text-[13px] text-muted-foreground transition-colors hover:text-foreground 2xl:text-sm"
-                  >
-                    {link.label}
-                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${productOpen ? 'rotate-180' : ''}`} />
-                    <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-primary transition-all duration-200 group-hover:w-full" />
-                  </button>
-                  {productOpen ? (
-                    <div
-                      role="menu"
-                      className="absolute left-0 top-full z-50 mt-3 min-w-[220px] rounded-xl border border-border bg-background py-1.5 shadow-lg"
-                    >
-                      {productNav.map((product) => (
-                        <button
-                          key={product.slug}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => goToProduct(product.slug)}
-                          className="block w-full px-4 py-2.5 text-left text-sm text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                        >
-                          {product.label}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              ) : link.path ? (
-                <Link
-                  key={`${link.label}-${i}`}
-                  to={link.path}
-                  className={`group relative whitespace-nowrap text-[13px] transition-colors hover:text-foreground 2xl:text-sm ${
-                    location.pathname === link.path ? 'text-foreground' : 'text-muted-foreground'
-                  }`}
-                >
-                  {link.label}
-                  <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-primary transition-all duration-200 group-hover:w-full" />
-                </Link>
-              ) : (
-                <button
-                  key={`${link.label}-${i}`}
-                  type="button"
-                  onClick={() => goToSection(link.id)}
-                  className="group relative whitespace-nowrap text-[13px] text-muted-foreground transition-colors hover:text-foreground 2xl:text-sm"
-                >
-                  {link.label}
-                  <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-primary transition-all duration-200 group-hover:w-full" />
-                </button>
-              )
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <a
-              href={externalLinks.signin}
-              className="hidden rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover-elevate active-elevate-2 sm:inline-flex"
-            >
-              Sign in
-            </a>
-            <Link
-              to={tourPath}
-              className="tour-cta hidden whitespace-nowrap rounded-full border px-4 py-2 text-sm hover-elevate active-elevate-2 lg:inline-flex"
-            >
-              Take a tour
-            </Link>
-            <span className="partner-cta-wrap">
-              <a
-                href={partnershipPath}
-                className={`partner-cta${onPartnership ? ' is-active' : ''}`}
-                aria-current={onPartnership ? 'page' : undefined}
-              >
-                <span>Join Partnership</span>
-              </a>
-            </span>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label="Toggle menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground hover-elevate xl:hidden"
-            >
-              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </nav>
-      </div>
+        </div>
+      </nav>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-[60] flex flex-col bg-background xl:hidden">
+        <div className="site-mobile-menu fixed inset-0 z-[60] flex flex-col bg-background xl:hidden">
           <div className="flex h-14 items-center justify-between px-6 sm:h-[3.75rem]">
             <button
               type="button"
@@ -208,8 +201,8 @@ export default function Header() {
               className="inline-flex min-w-0 items-center gap-2"
               aria-label="Quantum Ledger Line home"
             >
-              <Logo className="h-7 w-auto shrink-0 sm:h-8" />
-              <span className="brand-wordmark">Quantum Ledger Line</span>
+              <Logo className="h-6 w-auto shrink-0" />
+              <span className="brand-wordmark brand-wordmark-nav">Quantum Ledger Line</span>
             </button>
             <button
               type="button"
@@ -223,15 +216,40 @@ export default function Header() {
 
           <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-6 pb-8 pt-4">
             {navLinks.map((link, i) =>
-              link.menu === 'products' ? (
-                <Link
+              link.menu === 'industries' ? (
+                <div key={`mobile-${link.label}-${i}`}>
+                  <button
+                    type="button"
+                    aria-expanded={industriesOpen}
+                    onClick={() => setIndustriesOpen((open) => !open)}
+                    className="flex w-full items-center justify-between rounded-xl px-4 py-4 text-left text-lg font-medium text-foreground hover-elevate"
+                  >
+                    {link.label}
+                    <ChevronDown className={`h-5 w-5 transition-transform ${industriesOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {industriesOpen
+                    ? industries.map(({ name, slug, client, href }) => (
+                        <Link
+                          key={slug}
+                          to={href || `/#industry-${slug}`}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-baseline justify-between gap-4 rounded-xl px-4 py-3 pl-7 text-base text-foreground hover-elevate"
+                        >
+                          {name}
+                          <span className="text-sm text-muted-foreground">{client}</span>
+                        </Link>
+                      ))
+                    : null}
+                </div>
+              ) : link.href ? (
+                <a
                   key={`mobile-${link.label}-${i}`}
-                  to={productsPath}
+                  href={link.href}
                   onClick={() => setMenuOpen(false)}
                   className="rounded-xl px-4 py-4 text-left text-lg font-medium text-foreground hover-elevate"
                 >
                   {link.label}
-                </Link>
+                </a>
               ) : link.path ? (
                 <Link
                   key={`mobile-${link.label}-${i}`}
@@ -255,22 +273,15 @@ export default function Header() {
             <a
               href={externalLinks.signin}
               onClick={() => setMenuOpen(false)}
-              className="mt-2 rounded-full border border-border px-4 py-3.5 text-center text-base text-muted-foreground"
+              className="mt-3 rounded-lg border border-[#e7e7e7] px-4 py-3.5 text-center text-base font-medium text-[#1c1c1c]"
             >
               Sign in
             </a>
-            <Link
-              to={tourPath}
-              onClick={() => setMenuOpen(false)}
-              className="tour-cta mt-2 rounded-full border px-4 py-3.5 text-center text-base"
-            >
-              Take a tour
-            </Link>
-            <span className="partner-cta-wrap partner-cta-wrap--block mt-3">
+            <span className="partner-cta-wrap partner-cta-wrap--nav partner-cta-wrap--block mt-3">
               <a
                 href={partnershipPath}
                 onClick={() => setMenuOpen(false)}
-                className={`partner-cta partner-cta--block${onPartnership ? ' is-active' : ''}`}
+                className={`partner-cta partner-cta--nav partner-cta--block${onPartnership ? ' is-active' : ''}`}
                 aria-current={onPartnership ? 'page' : undefined}
               >
                 <span>Join Partnership</span>

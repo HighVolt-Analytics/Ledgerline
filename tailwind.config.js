@@ -8,7 +8,7 @@ export default {
         lg: '0.5625rem',
       },
       fontFamily: {
-        sans: ['Geist', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['Geist Mono', 'ui-monospace', 'SF Mono', 'monospace'],
       },
       colors: {

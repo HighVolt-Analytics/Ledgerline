@@ -7,8 +7,8 @@ export const CONFIG = {
   sensitivityReductions: [30, 40, 50, 60, 70, 80],
   countries: {
     AU: { name: 'Australia', short: 'Australia', currency: 'AUD', symbol: 'A$', locale: 'en-AU', employeeCost: 4800, subscription: 500, variableCost: 0.25, costMax: 20000 },
-    US: { name: 'United States', short: 'USA', currency: 'USD', symbol: 'US$', locale: 'en-US', employeeCost: 6000, subscription: 400, variableCost: 20, costMax: 20000 },
-    SG: { name: 'Singapore', short: 'Singapore', currency: 'SGD', symbol: 'S$', locale: 'en-SG', employeeCost: 5500, subscription: 500, variableCost: 20, costMax: 20000 },
+    US: { name: 'United States', short: 'USA', currency: 'USD', symbol: 'US$', locale: 'en-US', employeeCost: 6000, subscription: 400, variableCost: 0.25, costMax: 20000 },
+    SG: { name: 'Singapore', short: 'Singapore', currency: 'SGD', symbol: 'S$', locale: 'en-SG', employeeCost: 5500, subscription: 500, variableCost: 0.25, costMax: 20000 },
     IN: { name: 'India', short: 'India', currency: 'INR', symbol: '₹', locale: 'en-IN', employeeCost: 30000, subscription: 10000, variableCost: 20, costMax: 400000 },
   },
   defaults: { country: 'AU', invoices: 1000, minutes: 10, delay: 6 },

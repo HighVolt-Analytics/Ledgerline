@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, BookOpen, CirclePlay } from 'lucide-react';
 import Header from '../components/layout/Header';
+import VideoLibrary from '../components/sections/VideoLibrary';
 import Logo from '../components/ui/Logo';
 import { pactifyCaseStudy } from '../data/pactifyCaseStudy';
 import { spectraCaseStudy } from '../data/spectraCaseStudy';
@@ -31,30 +32,29 @@ const caseStudies = [
   },
 ];
 
-const resources = [
-  {
-    title: 'Product overview',
-    desc: 'How Quantum Ledger Line handles invoices, expenses, and documents end to end.',
-  },
-  {
-    title: 'Implementation guide',
-    desc: 'Steps to connect your accounting stack and roll out with your finance team.',
-  },
-  {
-    title: 'Security & compliance',
-    desc: 'How we keep audit trails, approvals, and evidence locked down.',
-  },
-  {
-    title: 'Help center',
-    desc: 'Short answers for capture, approvals, syncing, and day-to-day finance work.',
-  },
+const TABS = [
+  { id: 'case-studies', label: 'Case studies', Icon: BookOpen },
+  { id: 'videos', label: 'Videos', Icon: CirclePlay },
 ];
 
 export default function ResourcesPage() {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'videos' ? 'videos' : 'case-studies';
+  const openTab = (id) => setParams(id === 'videos' ? { tab: id } : {}, { replace: true });
+
+  const onTabKeyDown = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const next = TABS.find((item) => item.id !== tab).id;
+    openTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
+
   useEffect(() => {
     document.body.classList.remove('qll-page');
     document.title = 'Resources — Quantum Ledger Line';
-    window.scrollTo(0, 0);
+    // A link to a section, such as #interactive-demos, scrolls itself.
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, []);
 
   return (
@@ -66,71 +66,77 @@ export default function ResourcesPage() {
             Resources
           </p>
           <h1 className="mt-2 text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-            Case studies, guides, and support
+            Case studies and videos
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
             Stories from teams that moved documents and ledger posting onto Quantum Ledger Line,
-            plus the guides to evaluate and roll it out.
+            plus videos and interactive demos of the product.
           </p>
         </div>
 
-        <section aria-labelledby="case-studies-heading">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <h2 id="case-studies-heading" className="text-lg font-medium tracking-tight text-foreground">
-              Case studies
-            </h2>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-primary">Featured</p>
-          </div>
+        <div className="fh-res-tabs" role="tablist" aria-label="Resources" onKeyDown={onTabKeyDown}>
+          {TABS.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              id={`tab-${id}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              aria-controls="resources-panel"
+              tabIndex={tab === id ? 0 : -1}
+              className={tab === id ? 'is-on' : ''}
+              onClick={() => openTab(id)}
+            >
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            {caseStudies.map((study) => (
-              <article key={study.href} className="study-card" data-share={study.company.toLowerCase()} data-share-label={study.company}>
-                <div className="study-card__media">
-                  <img src={study.image} alt="" />
-                  <div className="study-card__veil" aria-hidden />
-                  <p className="study-card__company">
-                    {study.company}
-                    <span>{study.sector}</span>
-                  </p>
-                  <p className="study-card__metric">
-                    <span>{study.metric}</span>
-                    <span className="study-card__metric-label">{study.metricLabel}</span>
-                  </p>
+        <div id="resources-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          {tab === 'videos' ? (
+            <VideoLibrary />
+          ) : (
+              <section aria-labelledby="case-studies-heading">
+                <div className="mb-5 flex items-end justify-between gap-4">
+                  <h2 id="case-studies-heading" className="text-lg font-medium tracking-tight text-foreground">
+                    Case studies
+                  </h2>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground">Featured</p>
                 </div>
 
-                <div className="study-card__body">
-                  <h3>{study.headline}</h3>
-                  <p>{study.blurb}</p>
-                  <Link className="study-cta" to={study.href}>
-                    <span>
-                      Read the {study.company} story
-                      <ArrowRight aria-hidden="true" />
-                    </span>
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+                <div className="grid gap-5 lg:grid-cols-2">
+                  {caseStudies.map((study) => (
+                    <article key={study.href} className="study-card" data-share={study.company.toLowerCase()} data-share-label={study.company}>
+                      <div className="study-card__media">
+                        <img src={study.image} alt="" />
+                        <div className="study-card__veil" aria-hidden />
+                        <p className="study-card__company">
+                          {study.company}
+                          <span>{study.sector}</span>
+                        </p>
+                        <p className="study-card__metric">
+                          <span>{study.metric}</span>
+                          <span className="study-card__metric-label">{study.metricLabel}</span>
+                        </p>
+                      </div>
 
-        <section className="mt-14" aria-labelledby="guides-heading">
-          <h2 id="guides-heading" className="mb-5 text-lg font-medium tracking-tight text-foreground">
-            Guides
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {resources.map((item) => (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-border bg-card/60 p-5 sm:p-6"
-                data-share={item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
-                data-share-label={item.title}
-              >
-                <h3 className="text-lg font-medium tracking-tight text-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{item.desc}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+                      <div className="study-card__body">
+                        <h3>{study.headline}</h3>
+                        <p>{study.blurb}</p>
+                        <Link className="study-cta" to={study.href}>
+                          <span>
+                            Read the {study.company} story
+                            <ArrowRight aria-hidden="true" />
+                          </span>
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+          )}
+        </div>
 
         <div className="mt-10 flex items-center gap-3 text-sm text-muted-foreground">
           <Logo className="h-7 sm:h-8" />

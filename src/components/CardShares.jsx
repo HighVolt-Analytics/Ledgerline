@@ -55,7 +55,7 @@ function ensureId(el, claimed) {
 }
 
 function mountOn(el, claimed) {
-  if (!el || el.closest('header, footer, nav') || el.classList.contains('share-link')) return;
+  if (!el || el.closest('header, footer, nav, .fh-library') || el.classList.contains('share-link')) return;
   if (el.classList.contains('demo-pop__card')) {
     el.classList.add('share-host');
     return;
@@ -122,7 +122,10 @@ export default function CardShares() {
     let frame = 0;
     const run = () => {
       window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => mountCardShares(document));
+      frame = window.requestAnimationFrame(() => {
+        // Skip a late run after the visitor has moved to another page.
+        if (window.location.pathname === pathname) mountCardShares(document);
+      });
     };
     run();
     const observer = new MutationObserver(run);

@@ -43,7 +43,7 @@ function EntityBubble({ entity, variant, positionClass, paddingClass, amountClas
       : `multi-entity-bubble-glass ${positionClass} ${paddingClass} flex flex-col items-center justify-center rounded-full box-border`;
 
   return (
-    <div className={bubbleClass} style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className={bubbleClass} style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}>
       {showArrow && (
         <ArrowRight className="mb-2 h-4 w-4 opacity-80" strokeWidth={1.25} aria-hidden="true" />
       )}
