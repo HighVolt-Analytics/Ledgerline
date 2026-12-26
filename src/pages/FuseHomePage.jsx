@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { BarChart3, Check, ChevronLeft, ChevronRight, Clock, Database, FileText, PiggyBank, Receipt, ShieldCheck, Sparkles } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Clock, Database, FileText, PiggyBank, Receipt, Sparkles } from 'lucide-react';
 import Header from '../components/layout/Header';
 import Logo from '../components/ui/Logo';
 import VideoCard from '../components/ui/VideoCard';
@@ -185,6 +185,7 @@ const plans = [
     name: 'Small Business',
     desc: 'For teams that want invoices captured, checked, and drafted without a long setup.',
     price: 'US$100',
+    trial: true,
     suffix: '/ month',
     features: ['10 page documents included', '2 hr onboarding & setup call', 'Additional page: US$0.30', 'Secured by Microsoft', DATA_RESIDENCY],
     cta: 'Sign up here',
@@ -195,6 +196,7 @@ const plans = [
     name: 'Medium Business',
     desc: 'For growing finance teams that need more volume, onboarding time, and a lower page rate.',
     price: 'US$150',
+    trial: true,
     suffix: '/ month',
     popular: true,
     features: ['25 page documents included', '6 hr onboarding & setup call', 'Additional page: US$0.25', 'Secured by Microsoft', DATA_RESIDENCY],
@@ -1372,16 +1374,13 @@ export default function FuseHomePage() {
             <p className="fh-lead">Transparent monthly pricing. A 14-day trial on the business plans.</p>
             <div className="fh-price-grid">
               {plans.map((plan, index) => {
-                const PlanIcon = [Sparkles, BarChart3, ShieldCheck][index] || Sparkles;
                 return (
                   <article className={`fh-price${plan.popular ? ' is-pop' : ''}`} key={plan.name}>
                     {plan.popular ? <span className="badge">Most popular</span> : null}
                     <div className="fh-price-head">
                       <div className="fh-price-title">
-                        <span className={`fh-price-icon t${index}`}>
-                          <PlanIcon size={16} />
-                        </span>
                         <h3>{plan.name}</h3>
+                        {plan.trial ? <span className="fh-trial">14 days free trial</span> : null}
                       </div>
                       <p className="desc">{plan.desc}</p>
                     </div>
