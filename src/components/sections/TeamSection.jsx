@@ -43,7 +43,7 @@ export default function TeamSection() {
                 <p className="name">{office.name}</p>
                 <p>{office.addr}</p>
                 {office.contact.map((info) => (
-                  <a key={info} href={info.includes('@') ? `mailto:${info}` : `tel:${info.replace(/\s/g, '')}`}>
+                  <a key={info} href={`mailto:${info}`}>
                     {info}
                   </a>
                 ))}
