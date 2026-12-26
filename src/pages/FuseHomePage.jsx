@@ -48,7 +48,7 @@ const clients = [
   { name: 'Pactify', logo: '/clients/pactify.png', imgClass: 'is-white' },
   { name: 'AIRA Consulting', logo: '/partners/aira-consulting.png', imgClass: 'is-large' },
   { name: 'T+A', logo: '/clients/t-plus-a.png', showName: true },
-  { name: 'Tachyons Lifescience Private Limited', logo: '/clients/tachyons.png', showName: true },
+  { name: 'Tachyons Lifesciences', logo: '/clients/tachyons.png', showName: true },
   { name: 'R&B', logo: '/clients/r-and-b.png' },
 ];
 
@@ -103,40 +103,40 @@ const features = [
 const details = [
   {
     id: 'controls',
-    kicker: 'Invoices in. Ledgers out.',
-    title: 'Every supplier invoice sorted, approved and posted, without re-keying.',
-    body: 'LedgerLine picks up invoices from email, WhatsApp, Viber or Slack, reads them against your rules, and posts them to your accounting platform once they’re approved.',
+    kicker: 'Approvals with context',
+    title: 'Approve from your pocket, with the full picture.',
+    body: 'Every claim, advance and invoice waiting on you sits in one list, with the amount, the requester and anything that needs a second look.',
     points: [
-      'Flag missing purchase orders or goods receipts early.',
-      'Store invoices with supporting documents in one vault.',
-      'Verify new vendors before processing payments.',
-      'Set rules to control which invoices get captured.',
+      'Approve or reject each item straight from the list.',
+      'See missing POs, budget overruns and unacquitted advances flagged.',
+      'Know what is due first with an SLA timer on each item.',
+      'Filter by exceptions, overdue items or advances.',
     ],
     tone: 'slate',
     screen: '/qll/app-approvals.png',
   },
   {
-    kicker: 'Invoice to Cash and Bank to Books',
-    title: 'Know who has paid. Have your books ready.',
-    body: 'Invoices you raise are captured automatically, and your bank feed flows in by itself, so your accounts reflect what actually happened.',
+    kicker: 'Snap, review, submit',
+    title: 'Snap the receipt. The details fill themselves in.',
+    body: 'Take a photo and LedgerLine reads the vendor, total, GST and date. Check the fields, fix anything that looks off, and submit the claim.',
     points: [
-      'Financial statements prepared directly from bank statements.',
-      'Similar transactions grouped with suggested ledger classifications.',
-      'Bank payments imported and matched to open invoices.',
-      'Customer invoices captured with details extracted automatically.',
+      'Extract vendor, amount, tax and date from one photo.',
+      'Spot the fields to check and tap to edit them.',
+      'Get told when a tax receipt is still needed.',
+      'See the budget impact before you submit.',
     ],
     tone: 'blue',
     screen: '/qll/app-capture.png',
   },
   {
-    kicker: 'Expenses on the go',
-    title: 'Claim it on your phone. Get paid without the paperwork.',
-    body: 'Employees snap the receipt, submit a claim or request an advance, and it goes to the right approver and then to payments.',
+    kicker: 'Your quarter, at a glance',
+    title: 'Know what you have spent and what is left.',
+    body: 'The home screen shows your quarter budget, any advance you still need to acquit, and where your recent claims stand.',
     points: [
-      'Submit claims and advances through the mobile app.',
-      'Route approvals automatically through your approval chain.',
-      'Flag duplicate receipts to prevent double reimbursements.',
-      'Track budgets against actual spending in real time.',
+      'Track claimed, remaining and paid amounts against your budget.',
+      'See outstanding advances and when they are due.',
+      'Start a capture, claim or advance in one tap.',
+      'Follow each claim from held to approved.',
     ],
     tone: 'violet',
     screen: '/qll/app-home.png',
@@ -1056,8 +1056,7 @@ export default function FuseHomePage() {
           <div className="fh-wrap fh-hero-copy">
             <h1>Bookkeeping in 3 clicks</h1>
             <p className="fh-lead">
-              One intelligent system that runs finance work<br />
-              from capture to payment to audit.
+              Supporting the people behind the numbers.
             </p>
             <div className="fh-hero-actions">
               <Link className="fh-btn" to={`${bookDemoPath}?calendar=1`}>
@@ -1121,7 +1120,7 @@ export default function FuseHomePage() {
         <section className="fh-features" id="product">
           <div className="fh-wrap">
             <p className="fh-kicker fh-center">Everything your finance team needs</p>
-            <h2 className="fh-h2 fh-center">One platform. Every financial workflow.</h2>
+            <h2 className="fh-h2 fh-center">Customize your own workflow.</h2>
             <p className="fh-lead">One system for invoices, expenses, approvals, and the books. Built for teams who are tired of re-keying.</p>
             <div className="fh-pcards">
               {features.map((feature) => (

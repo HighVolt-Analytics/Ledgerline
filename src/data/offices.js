@@ -31,14 +31,14 @@ export const presenceOffices = [
     color: 'bg-[#2FD4B5]',
     name: 'High Volt Analytics L.L.C.',
     addr: '8 The Green STE B, Dover, DE 19901',
-    contact: ['+1 585 361 5008', 'sales@highvolt.tech'],
+    contact: ['sales@highvolt.tech'],
   },
   {
     city: 'Australia',
     color: 'bg-[#2FD4B5]',
     name: 'High Volt Analytics Pty Ltd',
     addr: '80 Waterloo, Macquarie Park, NSW 2113',
-    contact: ['+61 410 503 579', 'sales@highvolt.tech'],
+    contact: ['sales@highvolt.tech'],
   },
   {
     city: 'Singapore',

@@ -3743,7 +3743,7 @@ body:has(.story-shell) .demo-pop__launcher{background:#111;box-shadow:0 10px 24p
 .book-field{display:grid;gap:6px}
 .book-field label,.book-label{font-size:13px;font-weight:500;color:var(--on-dark)}
 .book-input{
-  width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(160,199,209,.22);
+  width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(16,32,41,.2);
   background:#ffffff;color:var(--on-dark);font:inherit;font-size:15px;
 }
 .book-input::placeholder{color:var(--on-dark-muted)}
@@ -3756,20 +3756,20 @@ select.book-input{
 .book-input[aria-invalid="true"]{border-color:#fb7185}
 .book-combobox{position:relative}
 .book-combobox__input{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23F5F2EA' stroke-opacity='.5' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238598A2' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 14px center;padding-right:36px
 }
 .book-combobox__list{
   position:absolute;z-index:20;inset:calc(100% + 6px) 0 auto;margin:0;padding:6px;list-style:none;
-  max-height:240px;overflow:auto;border-radius:12px;border:1px solid rgba(245,242,234,.14);
-  background:rgba(8,16,20,.98);box-shadow:0 16px 40px rgba(0,0,0,.45)
+  max-height:240px;overflow:auto;border-radius:12px;border:1px solid var(--hair-dark);
+  background:#ffffff;box-shadow:0 16px 40px rgba(16,32,41,.14)
 }
 .book-combobox__option{
   display:block;width:100%;appearance:none;border:0;border-radius:8px;padding:10px 12px;
   background:transparent;color:var(--on-dark);font:inherit;font-size:14px;text-align:left;cursor:pointer
 }
 .book-combobox__option.is-active,.book-combobox__option:hover{background:rgba(47,212,181,.12)}
-.book-combobox__option.is-selected{color:var(--qll-accent)}
+.book-combobox__option.is-selected{color:#0f766e}
 .book-combobox__empty{padding:10px 12px;font-size:13px;color:var(--on-dark-muted)}
 .book-calendar-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 16px;margin:0 0 14px}
 .book-calendar-head .book-zone{margin:0}
@@ -3824,7 +3824,7 @@ select.book-input{
   .book-scheduler{grid-template-columns:1fr}
   .book-times{border-left:0;border-top:1px solid rgba(16,32,41,.1)}
 }
-.book-demo-page .err{display:none;font-size:12px;color:#fb7185}
+.book-demo-page .err{display:none;font-size:12px;color:#be123c}
 .book-field.has-error .err,.book-fieldset.has-error > .err{display:block}
 .book-row{display:grid;gap:14px}
 @media (min-width:640px){.book-row{grid-template-columns:1fr 1fr}}
@@ -3832,7 +3832,7 @@ select.book-input{
 .book-demo-page .choice input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
 .book-demo-page .choice span{
   display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:12px;
-  background:#0C1620;border:1px solid rgba(160,199,209,.22);font-size:14px;line-height:1.35;color:var(--on-dark);
+  background:#ffffff;border:1px solid var(--hair-dark);font-size:14px;line-height:1.35;color:var(--on-dark);
 }
 .book-demo-page .choice span::before{
   content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(160,199,209,.45);flex:none;
@@ -3903,7 +3903,7 @@ select.book-input{
 .book-consent span{min-width:0}
 .book-policy{white-space:nowrap;font-size:12px}
 .turnstile-box{min-height:65px}
-.book-status{display:none;margin:0;font-size:14px;color:#fb7185}
+.book-status{display:none;margin:0;font-size:14px;color:#be123c}
 .book-status.is-on{display:block}
 .book-submit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 .book-submit .btn{gap:8px;cursor:pointer;border:0}
@@ -3938,12 +3938,12 @@ select.book-input{
 .booked-sparks i:nth-child(6){--x:-47px;--y:-27px}
 .booked-summary{
   width:min(100%,460px);margin:8px 0 0;padding:4px 18px;text-align:left;border-radius:14px;
-  background:#0C1620;border:1px solid var(--hair-dark);
+  background:var(--ink-2);border:1px solid var(--hair-dark);
 }
 .booked-row{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair-dark)}
 .booked-row:last-child{border-bottom:0}
 .booked-row dt{font-size:12px;color:var(--on-dark-muted)}
-.booked-row dd{margin:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.booked-row dd{margin:0;font-size:14px;font-weight:500;color:var(--on-dark);overflow-wrap:anywhere}
 .booked-zone{display:block;font-size:12px;font-weight:400;color:var(--on-dark-muted)}
 .booked-ref{letter-spacing:.06em}
 .booked.is-celebrating .ok{animation:booked-pop .55s .08s cubic-bezier(.34,1.56,.64,1) both}
@@ -3962,7 +3962,7 @@ select.book-input{
 .book-aside{display:grid;gap:18px;min-width:0}
 .book-reach{
   justify-self:end;width:max-content;max-width:100%;margin-top:4px;padding:12px 14px;
-  border-radius:12px;border:1px solid var(--hair-dark);background:#0C1620;
+  border-radius:12px;border:1px solid var(--hair-dark);background:var(--ink-2);
   font-size:13px;line-height:1.45;color:var(--on-dark-muted);
 }
 .book-aside .h3,.book-expect,.book-watch{min-width:0;max-width:100%}
@@ -3974,7 +3974,7 @@ select.book-input{
 .book-watch{
   padding:20px;border-radius:16px;background:rgba(47,212,181,.08);border:1px solid rgba(47,212,181,.28);
 }
-.book-watch .eyebrow{margin-bottom:10px;color:var(--qll-accent)}
+.book-watch .eyebrow{margin-bottom:10px;color:#0f766e}
 .book-watch p{margin:0 0 14px;color:var(--on-dark-muted);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .book-watch-btn{
   display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:15px;
@@ -4336,7 +4336,6 @@ select.book-input{
 
 /* Phones and tablets */
 .book-aside{grid-template-columns:minmax(0,1fr)}
-.book-reach .book-link{color:#fff;border-bottom-color:rgba(255,255,255,.5)}
 body:has(.site-mobile-menu) .demo-pop__launcher{display:none}
 @media (max-width:860px){
   .demo-pop__field{min-height:42px}
