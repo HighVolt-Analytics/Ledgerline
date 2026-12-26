@@ -2,7 +2,7 @@ export const pactifyCaseStudy = {
   slug: 'pactify',
   company: 'Pactify',
   sector: 'Global Technology',
-  heroImage: '/qll/industries/accounting.png',
+  heroImage: '/qll/industries/pactify-painting.jpg',
   heroPrimary: 'How Invoice to Pay took a quarterly BAS crunch',
   heroSecondary: 'from 6–7 hours down to 1',
   resultMetric: '1 hour',

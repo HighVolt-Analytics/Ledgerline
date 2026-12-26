@@ -2688,8 +2688,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, hsl(220 30% 4% / 0.62) 0%, hsl(220 30% 4% / 0.08) 34%, hsl(220 30% 4% / 0.28) 52%, hsl(220 30% 4% / 0.94) 100%),
-    linear-gradient(90deg, hsl(220 30% 4% / 0.4), transparent 58%);
+    linear-gradient(180deg, transparent 55%, hsl(220 30% 8% / 0.35) 100%);
 }
 
 .study-card__company,
@@ -2705,7 +2704,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  color: #f4fffb;
+  color: #12203a;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -2714,7 +2713,7 @@
 .study-card__company span {
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(18, 32, 58, 0.78);
 }
 
 .study-card__metric {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { BarChart3, Check, ChevronLeft, ChevronRight, Clock, Database, FileText, PiggyBank, Receipt, ShieldCheck, Sparkles } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Clock, Database, FileText, PiggyBank, Receipt, Sparkles } from 'lucide-react';
 import Header from '../components/layout/Header';
 import Logo from '../components/ui/Logo';
 import VideoCard from '../components/ui/VideoCard';
@@ -103,43 +103,43 @@ const features = [
 const details = [
   {
     id: 'controls',
-    kicker: 'Approvals with context',
-    title: 'Approve from your pocket, with the full picture.',
-    body: 'Every claim, advance and invoice waiting on you sits in one list, with the amount, the requester and anything that needs a second look.',
+    kicker: 'Approvals',
+    title: 'Every supplier invoice sorted, approved and posted, without re-keying.',
+    body: 'LedgerLine picks up invoices from email, WhatsApp, Viber or Slack, reads them against your rules, and posts them to your accounting platform once they’re approved.',
     points: [
-      'Approve or reject each item straight from the list.',
-      'See missing POs, budget overruns and unacquitted advances flagged.',
-      'Know what is due first with an SLA timer on each item.',
-      'Filter by exceptions, overdue items or advances.',
+      'Flag missing purchase orders or goods receipts early.',
+      'Store invoices with supporting documents in one vault.',
+      'Verify new vendors before processing payments.',
+      'Set rules to control which invoices get captured.',
     ],
     tone: 'slate',
     screen: '/qll/app-approvals.png',
   },
   {
-    kicker: 'Snap, review, submit',
-    title: 'Snap the receipt. The details fill themselves in.',
-    body: 'Take a photo and LedgerLine reads the vendor, total, GST and date. Check the fields, fix anything that looks off, and submit the claim.',
+    kicker: 'Invoice to Cash and Bank to Books',
+    title: 'Know who has paid. Have your books ready.',
+    body: 'Invoices you raise are captured automatically, and your bank feed flows in by itself, so your accounts reflect what actually happened.',
     points: [
-      'Extract vendor, amount, tax and date from one photo.',
-      'Spot the fields to check and tap to edit them.',
-      'Get told when a tax receipt is still needed.',
-      'See the budget impact before you submit.',
+      'Financial statements prepared directly from bank statements.',
+      'Similar transactions grouped with suggested ledger classifications.',
+      'Bank payments imported and matched to open invoices.',
+      'Customer invoices captured with details extracted automatically.',
     ],
     tone: 'blue',
-    screen: '/qll/app-capture.png',
+    screen: '/qll/app-home.png',
   },
   {
-    kicker: 'Your quarter, at a glance',
-    title: 'Know what you have spent and what is left.',
-    body: 'The home screen shows your quarter budget, any advance you still need to acquit, and where your recent claims stand.',
+    kicker: 'Expenses on the go',
+    title: 'Claim it on your phone. Get paid without the paperwork.',
+    body: 'Employees snap the receipt, submit a claim or request an advance, and it goes to the right approver and then to payments.',
     points: [
-      'Track claimed, remaining and paid amounts against your budget.',
-      'See outstanding advances and when they are due.',
-      'Start a capture, claim or advance in one tap.',
-      'Follow each claim from held to approved.',
+      'Submit claims and advances through the mobile app.',
+      'Route approvals automatically through your approval chain.',
+      'Flag duplicate receipts to prevent double reimbursements.',
+      'Track budgets against actual spending in real time.',
     ],
     tone: 'violet',
-    screen: '/qll/app-home.png',
+    screen: '/qll/app-capture.png',
   },
 ];
 
@@ -162,7 +162,8 @@ const stories = [
   {
     href: '/industries/spectra',
     company: 'Spectra',
-    image: '/qll/industries/spectra-hero.jpg',
+    image: '/qll/industries/spectra-painting.jpg',
+    tint: '26 38 64',
     result: 'One commercial invoice number for the whole shipment',
     quote:
       'Spectra’s shipments cross countries, languages, and currencies. Ledgerline collects, classifies, validates, and posts from one commercial invoice number.',
@@ -170,7 +171,8 @@ const stories = [
   {
     href: '/industries/pactify',
     company: 'Pactify',
-    image: '/qll/industries/accounting.png',
+    image: '/qll/industries/pactify-painting.jpg',
+    tint: '22 34 18',
     result: 'A quarterly review cut from 6–7 hours to 1',
     quote:
       'Pactify’s client sends 120 to 150 invoices in a couple of days. Invoice to Pay drafts the entries, and consultancy fees for the work dropped by half.',
@@ -185,6 +187,7 @@ const plans = [
     name: 'Small Business',
     desc: 'For teams that want invoices captured, checked, and drafted without a long setup.',
     price: 'US$100',
+    trial: true,
     suffix: '/ month',
     features: ['10 page documents included', '2 hr onboarding & setup call', 'Additional page: US$0.30', 'Secured by Microsoft', DATA_RESIDENCY],
     cta: 'Sign up here',
@@ -195,6 +198,7 @@ const plans = [
     name: 'Medium Business',
     desc: 'For growing finance teams that need more volume, onboarding time, and a lower page rate.',
     price: 'US$150',
+    trial: true,
     suffix: '/ month',
     popular: true,
     features: ['25 page documents included', '6 hr onboarding & setup call', 'Additional page: US$0.25', 'Secured by Microsoft', DATA_RESIDENCY],
@@ -1337,7 +1341,7 @@ export default function FuseHomePage() {
                 Read all customer stories
               </Link>
             </div>
-            <article className="fh-story-stage" style={{ backgroundImage: `url(${story.image})` }}>
+            <article className="fh-story-stage" style={{ backgroundImage: `url(${story.image})`, '--tint': story.tint }}>
               <p className="fh-story-brand">{story.company}</p>
               <div className="fh-story-copy">
                 <p className="fh-story-result">{story.result}</p>
@@ -1372,16 +1376,13 @@ export default function FuseHomePage() {
             <p className="fh-lead">Transparent monthly pricing. A 14-day trial on the business plans.</p>
             <div className="fh-price-grid">
               {plans.map((plan, index) => {
-                const PlanIcon = [Sparkles, BarChart3, ShieldCheck][index] || Sparkles;
                 return (
                   <article className={`fh-price${plan.popular ? ' is-pop' : ''}`} key={plan.name}>
                     {plan.popular ? <span className="badge">Most popular</span> : null}
                     <div className="fh-price-head">
                       <div className="fh-price-title">
-                        <span className={`fh-price-icon t${index}`}>
-                          <PlanIcon size={16} />
-                        </span>
                         <h3>{plan.name}</h3>
+                        {plan.trial ? <span className="fh-trial">14 days free trial</span> : null}
                       </div>
                       <p className="desc">{plan.desc}</p>
                     </div>

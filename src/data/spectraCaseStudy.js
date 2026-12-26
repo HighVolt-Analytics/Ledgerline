@@ -2,7 +2,7 @@ export const spectraCaseStudy = {
   slug: 'spectra',
   company: 'Spectra',
   sector: 'Global Trading',
-  heroImage: '/qll/industries/spectra-hero.jpg',
+  heroImage: '/qll/industries/spectra-painting.jpg',
   heroPrimary: 'From scattered trade documents',
   heroSecondary: 'to audit-ready ledger posting with Quantum Ledger Line',
   resultMetric: '1',
