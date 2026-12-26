@@ -397,20 +397,54 @@
   cursor: pointer;
 }
 
-.fh-hero-poster > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.fh-hero-poster::after {
-  content: '';
+.fh-hero-art {
   position: absolute;
   inset: 0;
+}
+
+.fh-hero-art svg {
+  width: 100%;
+  height: 100%;
+  /* Keeps the hairlines clear of the title and logo. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 34%, #000 50%);
+  mask-image: linear-gradient(90deg, transparent 34%, #000 50%);
+}
+
+.fh-hero-art svg > * {
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.fh-hero-art.is-invoice-to-pay {
   background:
-    linear-gradient(90deg, rgba(6, 14, 20, 0.5), rgba(6, 14, 20, 0) 65%),
-    linear-gradient(180deg, rgba(6, 14, 20, 0.35), rgba(6, 14, 20, 0.15) 45%, rgba(6, 14, 20, 0.6));
+    radial-gradient(60% 90% at 0% 100%, #02232b 0%, rgba(2, 35, 43, 0) 100%),
+    radial-gradient(70% 90% at 100% 0%, #f5ece8 0%, rgba(245, 236, 232, 0) 100%),
+    radial-gradient(55% 80% at 100% 90%, #c3d5f1 0%, rgba(195, 213, 241, 0) 100%),
+    linear-gradient(95deg, #06376f 0%, #0b4a8d 36%, #3b82bd 62%, #a9c6e2 100%);
+}
+
+.fh-hero-art.is-invoice-to-cash {
+  background:
+    radial-gradient(42% 70% at 0% 0%, #1b2148 0%, rgba(27, 33, 72, 0) 100%),
+    radial-gradient(60% 95% at 22% 100%, #c56b42 0%, rgba(197, 107, 66, 0) 100%),
+    radial-gradient(34% 60% at 100% 100%, #5d6b76 0%, rgba(93, 107, 118, 0) 100%),
+    linear-gradient(62deg, #b8603f 0%, #944442 40%, #b06f6d 58%, #959da6 80%);
+}
+
+.fh-hero-art.is-team-expenses {
+  background:
+    radial-gradient(55% 90% at 0% 100%, #04231d 0%, rgba(4, 35, 29, 0) 100%),
+    radial-gradient(65% 90% at 100% 0%, #f1efd9 0%, rgba(241, 239, 217, 0) 100%),
+    radial-gradient(50% 75% at 92% 100%, #b5dcc6 0%, rgba(181, 220, 198, 0) 100%),
+    linear-gradient(98deg, #07473c 0%, #0f6552 38%, #4d9e83 66%, #b4d6bf 100%);
+}
+
+.fh-hero-art.is-bank-to-books {
+  background:
+    radial-gradient(55% 90% at 0% 100%, #190f36 0%, rgba(25, 15, 54, 0) 100%),
+    radial-gradient(60% 85% at 100% 0%, #f7dfd2 0%, rgba(247, 223, 210, 0) 100%),
+    radial-gradient(50% 80% at 96% 100%, #c9bdee 0%, rgba(201, 189, 238, 0) 100%),
+    linear-gradient(96deg, #35246b 0%, #4f3a92 38%, #9377bd 66%, #d9bdd3 100%);
 }
 
 .fh-hero-poster-title,
@@ -431,9 +465,22 @@
   text-align: left;
 }
 
+/* The second title line picks up a light tone from its gradient. */
+.fh-hero-art.is-invoice-to-cash ~ .fh-hero-poster-title {
+  --hero-accent: #ffd2b3;
+}
+
+.fh-hero-art.is-team-expenses ~ .fh-hero-poster-title {
+  --hero-accent: #b9f3d3;
+}
+
+.fh-hero-art.is-bank-to-books ~ .fh-hero-poster-title {
+  --hero-accent: #dccbff;
+}
+
 .fh-hero-poster-title em {
   display: block;
-  color: #7dffa8;
+  color: var(--hero-accent, #a9d4ff);
   font-style: normal;
 }
 
@@ -3913,7 +3960,7 @@
   padding: 36px 40px 28px;
   border-radius: 22px;
   overflow: hidden;
-  background: #1a2330 center / cover no-repeat;
+  background: #dfe5ea center bottom / cover no-repeat;
   color: #fff;
 }
 
@@ -3921,7 +3968,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(12, 18, 26, 0.78) 0%, rgba(12, 18, 26, 0.42) 48%, rgba(12, 18, 26, 0.18) 100%);
+  /* Tinted from the painting, and only behind the copy, so its colours stay clean. */
+  background: linear-gradient(194deg, rgb(var(--tint) / 0) 38%, rgb(var(--tint) / 0.4) 58%, rgb(var(--tint) / 0.4) 100%);
 }
 
 .fh-story-brand,
@@ -3936,6 +3984,7 @@
   top: 32px;
   left: 40px;
   margin: 0;
+  color: rgb(var(--tint));
   font-size: 18px;
   font-weight: 650;
   letter-spacing: 0.04em;
@@ -4480,6 +4529,11 @@
   .fh-story-stage {
     min-height: 420px;
     padding: 28px 22px 24px;
+    background-size: auto 158%;
+  }
+
+  .fh-story-stage::before {
+    background: linear-gradient(180deg, rgb(var(--tint) / 0) 14%, rgb(var(--tint) / 0.42) 32%, rgb(var(--tint) / 0.4) 100%);
   }
 
   .fh-story-brand {

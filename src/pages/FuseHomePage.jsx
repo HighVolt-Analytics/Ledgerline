@@ -162,7 +162,8 @@ const stories = [
   {
     href: '/industries/spectra',
     company: 'Spectra',
-    image: '/qll/industries/spectra-hero.jpg',
+    image: '/qll/industries/spectra-painting.jpg',
+    tint: '26 38 64',
     result: 'One commercial invoice number for the whole shipment',
     quote:
       'Spectra’s shipments cross countries, languages, and currencies. Ledgerline collects, classifies, validates, and posts from one commercial invoice number.',
@@ -170,7 +171,8 @@ const stories = [
   {
     href: '/industries/pactify',
     company: 'Pactify',
-    image: '/qll/industries/accounting.png',
+    image: '/qll/industries/pactify-painting.jpg',
+    tint: '22 34 18',
     result: 'A quarterly review cut from 6–7 hours to 1',
     quote:
       'Pactify’s client sends 120 to 150 invoices in a couple of days. Invoice to Pay drafts the entries, and consultancy fees for the work dropped by half.',
@@ -1339,7 +1341,7 @@ export default function FuseHomePage() {
                 Read all customer stories
               </Link>
             </div>
-            <article className="fh-story-stage" style={{ backgroundImage: `url(${story.image})` }}>
+            <article className="fh-story-stage" style={{ backgroundImage: `url(${story.image})`, '--tint': story.tint }}>
               <p className="fh-story-brand">{story.company}</p>
               <div className="fh-story-copy">
                 <p className="fh-story-result">{story.result}</p>

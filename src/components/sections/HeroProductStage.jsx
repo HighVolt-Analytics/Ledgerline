@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Play } from 'lucide-react';
 import { videos } from '../../data/videos';
+import HeroArt from './HeroArt';
 
-const ORDER = ['invoice-to-cash', 'invoice-to-pay', 'team-expenses', 'bank-to-books'];
+const ORDER = ['invoice-to-pay', 'invoice-to-cash', 'team-expenses', 'bank-to-books'];
 
 const TABS = ORDER.map((slug) => videos.find((video) => video.slug === slug)).filter(Boolean);
 
@@ -41,7 +42,7 @@ export default function HeroProductStage() {
             rel="noopener noreferrer"
             aria-label={`Play ${current.title} on Trupeer (opens in a new tab)`}
           >
-            <img src={current.image} alt={current.alt} />
+            <HeroArt slug={current.slug} />
             <span className="fh-hero-poster-title" aria-hidden="true">
               {lead} <em>{accent}</em>
             </span>

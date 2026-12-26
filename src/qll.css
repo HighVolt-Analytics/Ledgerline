@@ -2974,6 +2974,13 @@ a.how-tab:hover{
     linear-gradient(90deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.18) 75%),
     linear-gradient(180deg, transparent 25%, rgba(0,0,0,.66) 85%);
 }
+/* Painted heroes: tint from the artwork, only behind the copy */
+.story-page[data-industry="spectra"]{--tint:26 38 64}
+.story-page[data-industry="pactify"]{--tint:22 34 18}
+.story-page:is([data-industry="spectra"],[data-industry="pactify"]) .story-hero__media{object-position:center bottom}
+.story-page:is([data-industry="spectra"],[data-industry="pactify"]) .story-hero__veil{
+  background:linear-gradient(180deg, rgb(var(--tint) / 0) 42%, rgb(var(--tint) / 0.4) 60%, rgb(var(--tint) / 0.4) 100%);
+}
 .story-hero__inner{
   position:relative;
   z-index:1;
